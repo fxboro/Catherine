@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+:root {
+  --color-travertine: #faf8f5;
+  --color-linen: #f2ede4;
+  --color-stone: #e6dfd3;
+  --color-aegean: #14283c;
+  --color-aegean-deep: #0e1d2c;
+  --color-olive: #4a5d4e;
+  --color-champagne: #c5a059;
+  --color-ink-muted: #5a646e;
+}
+
+@theme inline {
+  --color-travertine: var(--color-travertine);
+  --color-linen: var(--color-linen);
+  --color-stone: var(--color-stone);
+  --color-aegean: var(--color-aegean);
+  --color-aegean-deep: var(--color-aegean-deep);
+  --color-olive: var(--color-olive);
+  --color-champagne: var(--color-champagne);
+  --color-ink-muted: var(--color-ink-muted);
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+  scrollbar-color: rgba(197, 160, 89, 0.7) #f2ede4;
+  scrollbar-width: thin;
+}
+
+body {
+  background-color: var(--color-travertine);
+  color: var(--color-aegean);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  accent-color: var(--color-aegean);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Modern Web Guidance: validate inputs only after user interaction */
+input:user-invalid,
+textarea:user-invalid,
+select:user-invalid {
+  border-color: #b44b3c;
+  outline-color: #b44b3c;
+}
+
+input:user-valid:not([type="checkbox"]):not([type="radio"]) {
+  border-color: rgba(74, 93, 78, 0.55);
+}
+
+/* Auto-sizing textareas */
+.auto-grow-textarea {
+  field-sizing: content;
+  min-height: 4.5rem;
+  max-height: 14rem;
+}
+
+.auto-grow-composer {
+  field-sizing: content;
+  min-height: 2.75rem;
+  max-height: 8rem;
+}
+
+/* Scroll containment for drawers & modals */
+.modal-scroll-area {
+  overscroll-behavior: contain;
+}
+
+/* Deferred off-screen rendering for below-the-fold sections */
+.below-fold-section {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 680px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-stone: #9d9484;
+    --color-ink-muted: #2e3a46;
+  }
+}
+
+/* Editorial Print Styling (optimized for Custom Itinerary export) */
+@media print {
+  header,
+  nav,
+  .no-print,
+  [data-no-print="true"] {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #14283c !important;
+  }
+
+  .below-fold-section {
+    content-visibility: visible !important;
+    contain-intrinsic-size: auto !important;
+  }
+
+  #itinerary {
+    break-inside: avoid-page;
+    padding-top: 0 !important;
+  }
+}
