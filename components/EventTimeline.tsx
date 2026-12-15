@@ -37,7 +37,7 @@ export function EventTimeline() {
           const isActive = activeIndex === idx;
           return (
             <button
-              key={stage.time}
+              key={`${idx}-${stage.title}`}
               type="button"
               onClick={() => setActiveIndex(idx)}
               aria-pressed={isActive}
@@ -55,8 +55,16 @@ export function EventTimeline() {
                       : "bg-linen text-aegean"
                   }`}
                 >
-                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                  {stage.time}
+                  {stage.time ? (
+                    <>
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                      {stage.time}
+                    </>
+                  ) : (
+                    <span role="img" aria-label="Surprise" className="text-base leading-none">
+                      😮
+                    </span>
+                  )}
                 </span>
                 <Icon
                   className={`h-5 w-5 transition ${
@@ -94,8 +102,14 @@ export function EventTimeline() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
             <span className="text-xs font-semibold uppercase tracking-[0.18em] text-olive">
-              {t.timeline.stages[activeIndex].time} EET •{" "}
-              {t.timeline.stages[activeIndex].subtitle}
+              {t.timeline.stages[activeIndex].time ? (
+                <>{t.timeline.stages[activeIndex].time} EET</>
+              ) : (
+                <span role="img" aria-label="Surprise" className="text-sm leading-none">
+                  😮
+                </span>
+              )}{" "}
+              • {t.timeline.stages[activeIndex].subtitle}
             </span>
             <h3 className="mt-1 font-serif text-2xl font-medium text-aegean sm:text-3xl">
               {t.timeline.stages[activeIndex].title}

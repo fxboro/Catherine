@@ -10,7 +10,7 @@ export const de: Dictionary = {
   discretion: {
     badge: "Streng Vertraulich",
     message:
-      "Dies ist eine Überraschungsfeier für Catherine — bitte teilen Sie keinerlei Pläne, Einladungen oder Reisedetails in öffentlichen sozialen Medien.",
+      "Dies ist eine Überraschungsfeier für Mama Catherine — bitte teilen Sie keinerlei Pläne, Einladungen oder Reisedetails in öffentlichen sozialen Medien.",
     safeModeButton: "Safe Mode",
     dismissLabel: "Hinweis ausblenden",
   },
@@ -117,7 +117,7 @@ export const de: Dictionary = {
     stages: [
       {
         time: "16:00",
-        title: "Geheime Ankunft & Empfang",
+        title: "Ankunft und Empfang",
         subtitle: "Der Travertin-Innenhof",
         description:
           "Diskrete Ankunft per PKW oder organisiertem Shuttle. Gekühlter Assyrtiko, Champagner und feine Mezze unter der Olivenpergola, während alle das leinengebundene Gästebuch signieren.",
@@ -125,7 +125,7 @@ export const de: Dictionary = {
           "Unsere Einweiser leiten alle Fahrzeuge vor 17:10 Uhr aus dem Sichtfeld der Hauptzufahrt.",
       },
       {
-        time: "17:30",
+        time: "",
         title: "Die Große Überraschung",
         subtitle: "Sonnenuntergangs-Terrasse",
         description:
@@ -486,9 +486,9 @@ export const de: Dictionary = {
           "Hallo Tresor! Wann ist die geheime Ankunft am 26. März, wann fahren die Shuttles und welcher Dresscode gilt?",
       },
       {
-        label: "Hotels nahe Orion Estate oder Omonia (25.–28. März)",
+        label: "Hotels rund um Attika und Athen?",
         prompt:
-          "Bitte prüfe RateHawk-VIP-Preise vs. Booking.com für Hotels nahe Orion Estate oder Casual Kubic / Tins Athens vom 25. bis 28. März 2027 für 2 Erwachsene, 1 Zimmer.",
+          "Welche Hotels rund um Attika und Athen empfiehlst du, und kannst du RateHawk-VIP-Preise mit Booking.com vergleichen?",
       },
       {
         label: "Tipps vor & nach dem Fest (inkl. 25. März)",

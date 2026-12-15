@@ -10,7 +10,7 @@ export const fr: Dictionary = {
   discretion: {
     badge: "Strictement Confidentiel",
     message:
-      "Il s'agit d'une célébration surprise pour Catherine — merci de ne partager aucun détail, invitation ou projet de voyage sur les réseaux sociaux.",
+      "Il s'agit d'une célébration surprise pour Mama Catherine — merci de ne partager aucun détail, invitation ou projet de voyage sur les réseaux sociaux.",
     safeModeButton: "Safe Mode",
     dismissLabel: "Masquer le bandeau",
   },
@@ -118,7 +118,7 @@ export const fr: Dictionary = {
     stages: [
       {
         time: "16:00",
-        title: "Arrivée Secrète & Verre d'Accueil",
+        title: "Arrivée et verre d'accueil",
         subtitle: "La Cour en Travertin",
         description:
           "Arrivée discrète en voiture ou par notre navette privée. Assyrtiko frais, champagne et mezze d'Attique sous la pergola d'oliviers pendant que chacun signe le livre d'or en lin.",
@@ -126,7 +126,7 @@ export const fr: Dictionary = {
           "Le service d'accueil stationnera les véhicules hors de vue de l'allée principale avant 17h10.",
       },
       {
-        time: "17:30",
+        time: "",
         title: "La Grande Révélation",
         subtitle: "Terrasse du Coucher de Soleil",
         description:
@@ -487,9 +487,9 @@ export const fr: Dictionary = {
           "Bonjour Tresor ! Peux-tu me rappeler l'heure d'arrivée secrète le 26 mars, les navettes et le code vestimentaire ?",
       },
       {
-        label: "Hôtels proche Orion ou Omonia (25–28 mars)",
+        label: "Hôtels autour de l'Attique et d'Athènes ?",
         prompt:
-          "Peux-tu comparer les tarifs RateHawk face à Booking.com pour les hôtels près d'Orion Estate ou Casual Kubic / Tins Athens du 25 au 28 mars 2027 pour 2 adultes, 1 chambre ?",
+          "Quels hôtels recommandes-tu autour de l'Attique et d'Athènes, et peux-tu comparer les tarifs VIP RateHawk avec Booking.com ?",
       },
       {
         label: "Visites avant & après la fête (et le 25 mars)",

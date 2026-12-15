@@ -10,7 +10,7 @@ export const en: Dictionary = {
   discretion: {
     badge: "Strictly Confidential",
     message:
-      "This is a surprise celebration for Catherine — please keep all plans, invitations, and travel details off public social media.",
+      "This is a surprise celebration for Mama Catherine — please keep all plans, invitations, and travel details off public social media.",
     safeModeButton: "Safe Mode",
     dismissLabel: "Dismiss notice",
   },
@@ -118,7 +118,7 @@ export const en: Dictionary = {
     stages: [
       {
         time: "16:00",
-        title: "Secret Arrival & Welcome Drinks",
+        title: "Arrival and welcome drinks",
         subtitle: "The Travertine Courtyard",
         description:
           "Guests arrive discreetly via private car or organized shuttle. Chilled Assyrtiko, champagne, and Attica mezze are served beneath the olive pergola while everyone settles in and signs the linen guestbook.",
@@ -126,7 +126,7 @@ export const en: Dictionary = {
           "Parking attendants will guide cars cleanly out of sight from the main driveway before 17:10.",
       },
       {
-        time: "17:30",
+        time: "",
         title: "The Big Reveal",
         subtitle: "Sunset Terrace Entrance",
         description:
@@ -487,9 +487,9 @@ export const en: Dictionary = {
           "Hi Tresor! Can you remind me of the secret arrival time, shuttles from Athens, and the dress code for March 26?",
       },
       {
-        label: "Hotels near Orion Estate or Omonia (25–28 Mar)",
+        label: "Hotels around Attica and Athens?",
         prompt:
-          "Could you check RateHawk VIP rates vs. Booking.com for hotels near Orion Estate or Casual Kubic / Tins Athens from March 25 to March 28, 2027 for 2 adults, 1 room?",
+          "What hotels around Attica and Athens do you recommend, and could you check RateHawk VIP rates vs. Booking.com?",
       },
       {
         label: "Ideas before & after the party (incl. March 25)",
