@@ -473,12 +473,12 @@ export const en: Dictionary = {
     fabLabel: "Ask Tresor",
     fabSubLabel: "Travel Concierge • VIP Rates",
     drawerTitle: "Tresor",
-    drawerSubtitle: "Catherine's Daughter & Travel Concierge",
+    drawerSubtitle: "Digital Celebration Host & Travel Concierge",
     statusBadge: "Live Rate Comparison",
     closeLabel: "Close Tresor concierge",
     resetLabel: "New search",
     welcomeMessage:
-      "Hello! I'm **Tresor**, Catherine's eldest daughter. I'm so glad you're coming to celebrate Mom in Athens! Ask me anything about the weekend—secret arrival timing, shuttles, dress code, March 25 parade tips, things to do before or after the party—or tell me if you'd like me to check exclusive **RateHawk VIP rates** vs. Booking.com for your hotel or flight.\n\nIf there's ever anything I need to double-check for you personally, just share your number and I'll give you a call back.",
+      "Welcome! I'm **Tresor**, the digital host and travel concierge named in honour of Catherine's first daughter. Ask me anything about the celebration, Athens before or after the weekend, or let me compare exclusive **RateHawk hotel & flight rates** against Booking.com for your trip.",
     quickPrompts: [
       {
         label: "What time do we arrive & what's the dress code?",

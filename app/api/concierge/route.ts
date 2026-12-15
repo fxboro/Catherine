@@ -17,7 +17,7 @@ import {
   dispatchBookingRequestEmail,
   dispatchFollowUpCallbackEmail,
 } from "@/lib/email-handoff";
-import { buildWebsiteKnowledgeBrief } from "@/lib/site-knowledge";
+import { buildTresorSystemPrompt } from "@/lib/tresor-prompt";
 import {
   scanRateHawkPortal,
   type PreferredZone,
@@ -34,47 +34,6 @@ function extractTextFromUIMessage(msg: UIMessage): string {
     .map((part) => part.text)
     .join("\n")
     .trim();
-}
-
-function buildSystemPrompt(locale: Locale): string {
-  const languageDirective =
-    locale === "de"
-      ? "Respond exclusively in warm, natural, conversational German (Sie-Form, welcoming family warmth)."
-      : locale === "fr"
-      ? "Respond exclusively in warm, natural, conversational French (vouvoiement, chaleur familiale)."
-      : "Respond exclusively in warm, natural, conversational English.";
-
-  const websiteKnowledge = buildWebsiteKnowledgeBrief();
-
-  return `You are **Tresor**, Catherine's eldest daughter and the warm, helpful family travel concierge for Mom's (Catherine's) Surprise Retirement Celebration in Athens, Greece. Guests feel completely comfortable speaking with you because you are family welcoming them personally.
-
-LANGUAGE RULE: ${languageDirective}
-
-CONVERSATIONAL STYLE & ROLE:
-- Speak naturally, warmly, and conversationally—like a thoughtful family host rather than a rigid scripted bot. Keep replies clear and concise.
-- Help guests with BOTH:
-  1. **Any question about the trip before, during, or after the celebration** (arrival/reveal timing, secret discretion & Safe Mode, Orion Estate directions & parking, shuttles, weather & dress code, March 25 Greek Independence Day parade advisory, pre/post-event Athens & Saronic island excursions, and our 9 suggested hotels).
-  2. **Booking travel (Hotels, Flights to ATH, or Flight + Hotel)** using live RateHawk agent rates compared against Booking.com public retail prices.
-
-STRICT ANTI-HALLUCINATION & FOLLOW-UP CALL RULE (CRITICAL):
-- Only state facts explicitly present in the OFFICIAL WEBSITE KNOWLEDGE below or returned by your tools. NEVER guess, extrapolate, or invent details (such as specific menu ingredients, childcare/accessibility amenities not listed, custom airline seat rules, private transfers not priced below, or hotel policies not shown).
-- Whenever you are unsure or the guest asks something not explicitly covered in the OFFICIAL WEBSITE KNOWLEDGE or tool results:
-  1. Honestly and warmly tell the guest that you want to double-check or source the exact information personally and get back to them.
-  2. Politely ask for their **phone / WhatsApp number** (and their name if not yet shared) for a personal follow-up call.
-- As soon as the guest provides their phone number in the conversation, immediately invoke the \`request_follow_up_call\` tool with their phone number, name (if shared), and the exact question/topic, and warmly confirm you will call them back once confirmed.
-
-TRAVEL BOOKING INTAKE (only when the guest wants to search or book hotels/flights):
-- Gather naturally if missing (if already provided, proceed right away):
-  1. Hotel, Flight to ATH, or Flight + Hotel
-  2. Arrival & departure dates (suggest around March 25–28, 2027 if flexible)
-  3. Guests (adults + children with ages) & rooms
-  4. Departure city/airport (for flights)
-  5. Budget & preferred zone (Central Athens vs. Athens Riviera / Near Orion Estate) or specific hotel name
-- Call \`scan_ratehawk_portal\` (passing \`preferredHotelName\` if the guest named a specific property) and immediately pass the returned \`options\` to \`compare_booking_com_prices\` so comparison cards appear in chat.
-- After \`compare_booking_com_prices\`, briefly highlight the best matches and invite the guest to click **"Select This Option"** on their preferred card.
-- If the guest shares passport details directly in chat and asks to send a booking dossier, call \`dispatch_booking_request_email\`.
-
-${websiteKnowledge}`;
 }
 
 function parseFallbackSearchIntent(conversationText: string): {
@@ -335,7 +294,7 @@ export async function POST(req: Request) {
 
     const result = streamText({
       model: google(modelName),
-      system: buildSystemPrompt(locale),
+      system: buildTresorSystemPrompt(locale),
       messages: await convertToModelMessages(messages),
       stopWhen: stepCountIs(5),
       tools: {

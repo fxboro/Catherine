@@ -473,12 +473,12 @@ export const de: Dictionary = {
     fabLabel: "Frag Tresor",
     fabSubLabel: "Reise-Concierge • VIP-Preise",
     drawerTitle: "Tresor",
-    drawerSubtitle: "Catherines Tochter & Reise-Concierge",
+    drawerSubtitle: "Digitale Gastgeberin & Reise-Concierge",
     statusBadge: "Live-Preisvergleich",
     closeLabel: "Tresor-Concierge schließen",
     resetLabel: "Neue Suche",
     welcomeMessage:
-      "Herzlich willkommen! Ich bin **Tresor**, Catherines älteste Tochter. Wie schön, dass Sie mit uns in Athen feiern! Fragen Sie mich ganz ungezwungen alles rund um das Wochenende — geheime Ankunftszeit, Shuttles, Dresscode, den 25. März, Ausflüge vor und nach der Feier — oder lassen Sie mich exklusive **RateHawk-VIP-Preise** im Vergleich zu Booking.com für Ihr Hotel oder Ihren Flug prüfen.\n\nFalls ich etwas persönlich für Sie klären darf, nennen Sie mir einfach Ihre Telefonnummer für einen Rückruf.",
+      "Herzlich willkommen! Ich bin **Tresor**, Ihr digitaler Gastgeber- und Reise-Concierge — benannt zu Ehren von Catherines ältester Tochter. Fragen Sie mich gerne alles rund um die Feier, Ihre Tage in Athen oder lassen Sie mich exklusive **RateHawk-Preise** im Vergleich zu Booking.com für Ihr Hotel oder Ihren Flug prüfen.",
     quickPrompts: [
       {
         label: "Wann kommen wir an & welcher Dresscode?",

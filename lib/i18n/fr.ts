@@ -474,12 +474,12 @@ export const fr: Dictionary = {
     fabLabel: "Demander à Tresor",
     fabSubLabel: "Concierge Voyage • Tarifs VIP",
     drawerTitle: "Tresor",
-    drawerSubtitle: "Fille de Catherine & Concierge Voyage",
+    drawerSubtitle: "Hôtesse Digitale & Concierge Voyage",
     statusBadge: "Comparateur en Direct",
     closeLabel: "Fermer le concierge Tresor",
     resetLabel: "Nouvelle recherche",
     welcomeMessage:
-      "Bienvenue ! Je suis **Tresor**, la fille aînée de Catherine. Je suis ravie de vous accompagner pour ce séjour à Athènes ! Posez-moi toutes vos questions avant ou après la soirée — horaires secrets, navettes, code vestimentaire, conseils du 25 mars, idées de visites — ou demandez-moi de comparer nos **tarifs VIP RateHawk** face à Booking.com pour votre hôtel ou votre vol.\n\nEt si je dois vérifier un détail précis pour vous, laissez-moi simplement votre numéro et je vous rappellerai personnellement.",
+      "Bienvenue ! Je suis **Tresor**, l'hôtesse digitale et concierge voyage nommée en hommage à la fille aînée de Catherine. Posez-moi toutes vos questions sur la soirée ou votre séjour à Athènes, ou demandez-moi de comparer nos **tarifs RateHawk** face à Booking.com pour votre hôtel ou votre vol.",
     quickPrompts: [
       {
         label: "Horaires secrets, navettes & tenue ?",
