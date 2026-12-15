@@ -53,15 +53,15 @@ export function CountdownTimer() {
   ];
 
   return (
-    <div aria-live="off" className="mt-8 inline-block">
+    <div aria-live="off" className="mx-auto mt-8 w-full max-w-md sm:inline-block sm:w-auto">
       <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne">
         {t.hero.countdownLabel}
       </p>
-      <div className="grid grid-cols-4 gap-2.5 sm:gap-4">
+      <div className="grid grid-cols-4 gap-2 sm:gap-4">
         {units.map((unit) => (
           <div
             key={unit.key}
-            className="min-w-[4.2rem] rounded-xl border border-travertine/20 bg-aegean-deep/65 px-3 py-3 text-center backdrop-blur-md sm:min-w-[5.25rem] sm:px-4"
+            className="min-w-0 rounded-xl border border-travertine/20 bg-aegean-deep/65 px-2 py-2.5 text-center backdrop-blur-md sm:min-w-[5.25rem] sm:px-4 sm:py-3"
           >
             <span className="block font-serif text-2xl font-semibold tabular-nums text-travertine sm:text-4xl">
               {unit.value}

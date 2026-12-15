@@ -62,7 +62,7 @@ export const de: Dictionary = {
     footerNote: "Athen Frühlings-Edition • Unabhängiger Reiseführer",
   },
   nav: {
-    brandTitle: "Orion Estate",
+    brandTitle: "MamaCatho",
     brandSubtitle: "Athen • 26.03.2027",
     event: "Das Event",
     venue: "Ort & Anreise",
@@ -104,7 +104,7 @@ export const de: Dictionary = {
       "Ob Sie eigens für das Wochenende anreisen oder Athen für eine Frühlingsauszeit nutzen: Dieses private Portal bündelt alle Details — von Shuttle-Plätzen und Videogrüßen bis zu unserem KI-Reise-Concierge mit exklusiven Agenturtarifen.",
     ],
     signature: "In Liebe und voller Vorfreude,",
-    signatureRole: "Catherines Kinder & Schwiegersöhne",
+    signatureRole: "Catherines Kinder & Schwiegersöhne ❤️",
     confidentialSeal: "Privates Gästeportal • Bitte nicht öffentlich teilen",
   },
   timeline: {
@@ -472,13 +472,13 @@ export const de: Dictionary = {
   concierge: {
     fabLabel: "Frag Tresor",
     fabSubLabel: "Reise-Concierge • VIP-Preise",
-    drawerTitle: "Tresor",
-    drawerSubtitle: "Digitale Gastgeberin & Reise-Concierge",
+    drawerTitle: "Tresor - Gastgeberin & Reise-Concierge",
+    drawerSubtitle: "Athen • 26. März 2027",
     statusBadge: "Live-Preisvergleich",
     closeLabel: "Tresor-Concierge schließen",
     resetLabel: "Neue Suche",
     welcomeMessage:
-      "Herzlich willkommen! Ich bin **Tresor**, Ihr digitaler Gastgeber- und Reise-Concierge — benannt zu Ehren von Catherines ältester Tochter. Fragen Sie mich gerne alles rund um die Feier, Ihre Tage in Athen oder lassen Sie mich exklusive **RateHawk-Preise** im Vergleich zu Booking.com für Ihr Hotel oder Ihren Flug prüfen.",
+      "Hallo, wie schön, dass du da bist! ❤️\n\nIch bin Tresor und begleite dich gerne bei allen Fragen rund um Mamas besonderen Tag in Athen. Ob zur Feier, zu Hotels, Flügen oder Ausflugstipps – ich helfe dir gerne weiter.\n\nWas möchtest du wissen?",
     quickPrompts: [
       {
         label: "Wann kommen wir an & welcher Dresscode?",
@@ -554,6 +554,6 @@ export const de: Dictionary = {
     hostsLine: "Mit Liebe ausgerichtet von Catherines Kindern & Schwiegersöhnen",
     discretionReminder:
       "Vertrauliche Einladung — Bitte nicht in sozialen Netzwerken teilen.",
-    copyright: "© 2027 Orion Familien-Eventportal",
+    copyright: "© 2027 with ❤️ from chimadev.com",
   },
 };

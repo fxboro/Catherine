@@ -102,21 +102,27 @@ export function ExploreAthens({
 
       {/* Curated Activity Cards Grid */}
       <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {visibleActivities.map((activity) => {
+        {visibleActivities.map((activity, idx) => {
           const copy = t.explore.activities[activity.id];
           const isAdded = selectedActivityIds.includes(activity.id);
+          const cropClasses = [
+            "object-center",
+            "object-[center_25%] scale-[1.06]",
+            "object-[center_78%] scale-[1.08]",
+          ];
+          const cropClass = cropClasses[idx % cropClasses.length];
 
           return (
             <article
               key={activity.id}
-              className="flex flex-col overflow-hidden rounded-3xl border border-stone bg-white shadow-xs transition hover:shadow-md"
+              className="group flex flex-col overflow-hidden rounded-3xl border border-stone bg-white shadow-xs transition duration-300 hover:-translate-y-0.5 hover:border-champagne/60 hover:shadow-md"
             >
               <div className="relative aspect-[16/10] overflow-hidden bg-linen">
                 <img
                   src={activity.image}
                   alt={copy.title}
                   loading="lazy"
-                  className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                  className={`h-full w-full object-cover transition duration-500 group-hover:scale-110 ${cropClass}`}
                 />
                 <span className="absolute left-3.5 top-3.5 rounded-full bg-aegean/85 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-travertine backdrop-blur-sm">
                   {t.explore.regions[activity.region]}

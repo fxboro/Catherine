@@ -16,7 +16,7 @@ export function HeroSection({ onOpenRsvp, onOpenConcierge }: HeroSectionProps) {
   return (
     <section id="top" className="relative">
       {/* Full-bleed Mediterranean Estate Hero */}
-      <div className="relative flex min-h-[84vh] items-center overflow-hidden bg-aegean">
+      <div className="relative flex min-h-[80svh] items-center overflow-hidden bg-aegean">
         <img
           src="/images/hero-orion-estate.jpg"
           alt="Orion Estate stone villa and candlelit pergola in Attica at golden hour"
@@ -29,16 +29,12 @@ export function HeroSection({ onOpenRsvp, onOpenConcierge }: HeroSectionProps) {
         />
 
         <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-16 text-center sm:px-6 lg:px-8 lg:py-24">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-          >
+          <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-champagne/45 bg-aegean-deep/65 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne backdrop-blur-sm">
               {t.hero.eyebrow}
             </span>
 
-            <h1 className="mt-6 font-serif text-5xl font-medium tracking-tight text-travertine sm:text-7xl lg:text-[5.25rem] lg:leading-[1.02]">
+            <h1 className="mt-5 font-serif text-4xl font-medium tracking-tight text-travertine sm:mt-6 sm:text-7xl lg:text-[5.25rem] lg:leading-[1.02]">
               {t.hero.titleLine1}{" "}
               <span className="italic text-champagne">{t.hero.titleLine2}</span>
             </h1>
@@ -79,7 +75,7 @@ export function HeroSection({ onOpenRsvp, onOpenConcierge }: HeroSectionProps) {
               <button
                 type="button"
                 onClick={onOpenConcierge}
-                className="inline-flex items-center gap-2 rounded-full border border-champagne/40 bg-aegean-deep/70 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-champagne backdrop-blur-sm transition hover:bg-aegean-deep cursor-pointer"
+                className="hidden items-center gap-2 rounded-full border border-champagne/40 bg-aegean-deep/70 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-champagne backdrop-blur-sm transition hover:bg-aegean-deep sm:inline-flex cursor-pointer"
               >
                 <MessageSquareHeart className="h-4 w-4" aria-hidden="true" />
                 {t.hero.ctaConcierge}
@@ -93,21 +89,21 @@ export function HeroSection({ onOpenRsvp, onOpenConcierge }: HeroSectionProps) {
               <span>{t.hero.scrollPrompt}</span>
               <ArrowDown className="h-3.5 w-3.5 animate-bounce" aria-hidden="true" />
             </a>
-          </motion.div>
+          </div>
         </div>
       </div>
 
       {/* Host Welcome Letter */}
       <div
         id="event"
-        className="relative z-10 mx-auto -mt-12 max-w-4xl px-4 pb-16 sm:px-6 lg:px-8"
+        className="relative z-10 mx-auto -mt-10 max-w-4xl px-4 pb-16 sm:px-6 lg:px-8"
       >
         <motion.article
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.6 }}
-          className="rounded-3xl border border-stone bg-linen/95 p-7 shadow-xl backdrop-blur-md sm:p-12"
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.45 }}
+          className="rounded-3xl border border-stone border-t-2 border-t-champagne/70 bg-linen p-7 shadow-xl sm:p-12"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone pb-5">
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-olive">

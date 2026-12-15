@@ -112,7 +112,7 @@ export function RsvpModal({ open, onClose }: RsvpModalProps) {
         if (e.target === e.currentTarget) resetAndClose();
       }}
     >
-      <div className="modal-scroll-area relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-stone bg-travertine p-6 shadow-2xl sm:p-9">
+      <div className="modal-scroll-area relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-stone bg-travertine p-5 shadow-2xl sm:p-9">
         <button
           type="button"
           onClick={resetAndClose}

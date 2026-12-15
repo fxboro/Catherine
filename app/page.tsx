@@ -115,7 +115,7 @@ export default function HomePage() {
         onEnableSafeMode={() => setSafeMode(true)}
       />
 
-      <main>
+      <main id="main-content">
         <HeroSection
           onOpenRsvp={() => setRsvpOpen(true)}
           onOpenConcierge={() => setConciergeOpen(true)}

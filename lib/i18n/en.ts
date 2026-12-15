@@ -62,7 +62,7 @@ export const en: Dictionary = {
     footerNote: "Athens Spring Editorial • Independent Travel Reference",
   },
   nav: {
-    brandTitle: "Orion Estate",
+    brandTitle: "MamaCatho",
     brandSubtitle: "Athens • 26.03.2027",
     event: "The Event",
     venue: "Venue & Travel",
@@ -77,7 +77,7 @@ export const en: Dictionary = {
   hero: {
     eyebrow: "A Secret Gathering in Attica",
     titleLine1: "Honoring",
-    titleLine2: "Catherine",
+    titleLine2: "Mama Catherine",
     celebrantTag: "Surprise Retirement Celebration",
     datePlace: "Friday, March 26, 2027 • Orion Estate, Keratea, Greece",
     secretTimingNote:
@@ -96,15 +96,16 @@ export const en: Dictionary = {
   },
   welcomeLetter: {
     eyebrow: "From Her Children & Sons-in-Law",
-    heading: "One unforgettable evening beneath the Attica olive trees",
-    salutation: "Dearest Family & Friends,",
+    heading: "An Unforgettable Evening Under the Olive Trees of Attica",
+    salutation: "Dear Family and Friends,",
     paragraphs: [
-      "After decades of boundless generosity, quiet brilliance, and unwavering dedication, Catherine is finally stepping into a chapter entirely her own. To celebrate her retirement the way she deserves, we are gathering the people she loves most in one of our favorite corners of Greece.",
-      "Because Catherine has no idea what awaits her, every detail of this evening relies on quiet coordination. Guests will arrive privately at Orion Estate by 16:00 to settle into the garden courtyard with an aperitif before Catherine arrives at 17:30 for the surprise reveal.",
-      "Whether you are flying in for the weekend or turning Athens into a spring holiday, this private portal holds everything you need—from shuttle seats and tribute submissions to our AI travel concierge with insider agent rates.",
+      "After many years filled with love, generosity and dedication, Mum is beginning a new chapter in her life: retirement.",
+      "To celebrate this special milestone, we would love to bring together the people closest to her at one of our favourite places in Greece and share a wonderful evening together.",
+      "We look forward to welcoming you at 4:00 PM at Orion Estate for drinks in the courtyard. Mum is expected to arrive at 5:30 PM.",
+      "Whether you are joining us for the weekend or extending your spring stay in Athens, this private portal brings together everything you need: shuttle reservations, personal tribute messages and a concierge service offering exclusive preferred rates.",
     ],
-    signature: "With love and quiet excitement,",
-    signatureRole: "Catherine's Children & Sons-in-Law",
+    signature: "With all our love and warm anticipation,",
+    signatureRole: "MUM CATHERINE’S CHILDREN AND SONS-IN-LAW ❤️",
     confidentialSeal: "Private Guest Portal • Do Not Forward Publicly",
   },
   timeline: {
@@ -472,13 +473,13 @@ export const en: Dictionary = {
   concierge: {
     fabLabel: "Ask Tresor",
     fabSubLabel: "Travel Concierge • VIP Rates",
-    drawerTitle: "Tresor",
-    drawerSubtitle: "Digital Celebration Host & Travel Concierge",
+    drawerTitle: "Tresor - Hostess and Travel Concierge",
+    drawerSubtitle: "Athens • March 26, 2027",
     statusBadge: "Live Rate Comparison",
     closeLabel: "Close Tresor concierge",
     resetLabel: "New search",
     welcomeMessage:
-      "Welcome! I'm **Tresor**, the digital host and travel concierge named in honour of Catherine's first daughter. Ask me anything about the celebration, Athens before or after the weekend, or let me compare exclusive **RateHawk hotel & flight rates** against Booking.com for your trip.",
+      "Hello, how lovely that you're here! ❤️\n\nI'm Tresor, and I'd love to help you with any questions about Mum's special day in Athens. Whether it's the celebration, hotels, flights, or sightseeing tips — I'm happy to help.\n\nWhat would you like to know?",
     quickPrompts: [
       {
         label: "What time do we arrive & what's the dress code?",
@@ -554,6 +555,6 @@ export const en: Dictionary = {
     hostsLine: "Hosted with love by Catherine's Children & Sons-in-Law",
     discretionReminder:
       "Confidential Invitation — Please do not share on social media.",
-    copyright: "© 2027 Orion Celebration Family Portal",
+    copyright: "© 2027 with ❤️ from chimadev.com",
   },
 };

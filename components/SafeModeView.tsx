@@ -26,20 +26,20 @@ export function SafeModeView({ onExitSafeMode }: SafeModeViewProps) {
     <div className="min-h-screen bg-travertine text-aegean">
       {/* Neutral Editorial Header */}
       <header className="sticky top-0 z-40 border-b border-stone bg-travertine/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
-            <Compass className="h-5 w-5 text-olive" aria-hidden="true" />
+            <Compass className="h-5 w-5 shrink-0 text-olive" aria-hidden="true" />
             <div>
-              <p className="font-serif text-xl font-semibold tracking-tight text-aegean">
+              <p className="font-serif text-lg font-semibold tracking-tight text-aegean sm:text-xl">
                 Athens &amp; Attica Dispatch
               </p>
-              <p className="text-[11px] uppercase tracking-[0.18em] text-ink-muted">
+              <p className="text-[10px] uppercase tracking-[0.16em] text-ink-muted sm:text-[11px] sm:tracking-[0.18em]">
                 Spring Travel Reference
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <div
               role="group"
               aria-label="Language switcher"

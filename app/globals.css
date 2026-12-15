@@ -22,10 +22,12 @@
   --color-ink-muted: var(--color-ink-muted);
   --font-serif: var(--font-cormorant), Georgia, serif;
   --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-script: var(--font-great-vibes), "Brush Script MT", cursive;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 6.5rem;
   color-scheme: light;
   scrollbar-color: rgba(197, 160, 89, 0.7) #f2ede4;
   scrollbar-width: thin;
@@ -77,6 +79,48 @@ input:user-valid:not([type="checkbox"]):not([type="radio"]) {
 /* Scroll containment for drawers & modals */
 .modal-scroll-area {
   overscroll-behavior: contain;
+}
+
+/* Accessible keyboard focus indicator across all interactive controls */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-champagne);
+  outline-offset: 2px;
+}
+
+a,
+button {
+  touch-action: manipulation;
+}
+
+/* Modern Web Guidance: :has() parent label state styling */
+.field-group:has(:focus-visible) label {
+  color: var(--color-aegean);
+}
+
+.field-group:has(:user-invalid) label {
+  color: #b44b3c;
+}
+
+/* Pure-CSS Scroll-Driven Reading Progress Bar */
+@keyframes reading-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.scroll-progress-bar {
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress-bar {
+    animation: reading-progress linear both;
+    animation-timeline: scroll(root block);
+  }
 }
 
 /* Deferred off-screen rendering for below-the-fold sections */

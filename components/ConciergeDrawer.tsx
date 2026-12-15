@@ -249,13 +249,13 @@ export function ConciergeDrawer({
           type="button"
           onClick={() => onOpenChange(true)}
           data-no-print="true"
-          className="no-print group fixed bottom-5 right-5 z-40 flex items-center gap-3 rounded-full border border-champagne/70 bg-aegean p-2 pr-5 text-left text-travertine shadow-2xl transition hover:scale-[1.03] hover:bg-aegean-deep cursor-pointer"
+          className="no-print group fixed bottom-3.5 right-3.5 z-40 flex items-center gap-2.5 rounded-full border border-champagne/70 bg-aegean p-1.5 pr-4 text-left text-travertine shadow-2xl transition hover:scale-[1.03] hover:bg-aegean-deep sm:bottom-5 sm:right-5 sm:gap-3 sm:p-2 sm:pr-5 cursor-pointer"
         >
-          <span className="relative h-11 w-11 shrink-0">
+          <span className="relative h-9 w-9 shrink-0 sm:h-11 sm:w-11">
             <img
               src="/images/tresor-avatar.jpg"
               alt="Tresor"
-              className="h-11 w-11 rounded-full border-2 border-champagne object-cover object-top transition duration-300 group-hover:scale-105"
+              className="h-9 w-9 rounded-full border-2 border-champagne object-cover object-top transition duration-300 group-hover:scale-105 sm:h-11 sm:w-11"
             />
             <span
               aria-hidden="true"
@@ -281,7 +281,7 @@ export function ConciergeDrawer({
         <aside
           aria-label={t.concierge.drawerTitle}
           data-no-print="true"
-          className="no-print fixed bottom-0 right-0 z-50 flex h-[92vh] w-full flex-col border-l border-t border-stone bg-travertine shadow-2xl sm:bottom-5 sm:right-5 sm:h-[min(86vh,760px)] sm:w-[480px] sm:rounded-3xl sm:border"
+          className="no-print fixed bottom-0 right-0 z-50 flex h-[92dvh] w-full flex-col border-l border-t border-stone bg-travertine shadow-2xl sm:bottom-5 sm:right-5 sm:h-[min(86dvh,760px)] sm:w-[480px] sm:rounded-3xl sm:border"
         >
           {/* Drawer Header */}
           <div className="flex items-center justify-between border-b border-stone bg-aegean px-5 py-4 text-travertine sm:rounded-t-3xl">
@@ -297,11 +297,11 @@ export function ConciergeDrawer({
                   className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-aegean bg-emerald-400"
                 />
               </span>
-              <div>
-                <h2 className="font-serif text-xl font-medium leading-none">
+              <div className="min-w-0">
+                <h2 className="font-serif text-lg font-medium leading-snug sm:text-xl">
                   {t.concierge.drawerTitle}
                 </h2>
-                <p className="mt-1 text-[11px] text-champagne">
+                <p className="mt-0.5 text-[11px] text-champagne">
                   {t.concierge.drawerSubtitle}
                 </p>
               </div>
@@ -639,7 +639,7 @@ export function ConciergeDrawer({
             {isBusy && (
               <div className="flex items-center gap-2 text-xs text-ink-muted">
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-olive" aria-hidden="true" />
-                <span>{t.concierge.drawerTitle}...</span>
+                <span>Tresor...</span>
               </div>
             )}
 
@@ -846,7 +846,7 @@ export function ConciergeDrawer({
           {/* Composer Bar */}
           <form
             onSubmit={handleSend}
-            className="border-t border-stone bg-white p-3.5 sm:rounded-b-3xl"
+            className="border-t border-stone bg-white p-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:rounded-b-3xl sm:pb-3.5"
           >
             <div className="flex items-end gap-2">
               <textarea

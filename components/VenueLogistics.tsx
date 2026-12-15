@@ -147,27 +147,27 @@ export function VenueLogistics() {
 
             <div className="mt-5 grid grid-cols-3 gap-3">
               <div className="rounded-2xl bg-linen px-3 py-3 text-center">
-                <span className="block font-serif text-2xl font-semibold text-aegean">
+                <span className="block font-serif text-2xl font-semibold tabular-nums text-aegean">
                   17°C
                 </span>
-                <span className="mt-0.5 block text-[11px] text-ink-muted">
-                  {t.venue.weatherDayTemp}
+                <span className="mt-0.5 block text-[11px] font-medium text-ink-muted">
+                  {t.venue.weatherDayTemp.replace(/^\s*17\s*°C\s*/i, "")}
                 </span>
               </div>
               <div className="rounded-2xl bg-linen px-3 py-3 text-center">
-                <span className="block font-serif text-2xl font-semibold text-aegean">
+                <span className="block font-serif text-2xl font-semibold tabular-nums text-aegean">
                   11°C
                 </span>
-                <span className="mt-0.5 block text-[11px] text-ink-muted">
-                  {t.venue.weatherNightTemp}
+                <span className="mt-0.5 block text-[11px] font-medium text-ink-muted">
+                  {t.venue.weatherNightTemp.replace(/^\s*11\s*°C\s*/i, "")}
                 </span>
               </div>
               <div className="rounded-2xl bg-linen px-3 py-3 text-center">
-                <span className="block font-serif text-2xl font-semibold text-aegean">
+                <span className="block font-serif text-2xl font-semibold tabular-nums text-aegean">
                   18:42
                 </span>
-                <span className="mt-0.5 block text-[11px] text-ink-muted">
-                  {t.venue.weatherSunset}
+                <span className="mt-0.5 block text-[11px] font-medium text-ink-muted">
+                  {t.venue.weatherSunset.replace(/^\s*18[:h]42\s*/i, "")}
                 </span>
               </div>
             </div>

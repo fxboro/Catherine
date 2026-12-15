@@ -72,6 +72,18 @@ const jakarta = localFont({
   display: "swap",
 });
 
+const greatVibes = localFont({
+  src: [
+    {
+      path: "../node_modules/@fontsource/great-vibes/files/great-vibes-latin-400-normal.woff2",
+      weight: "400",
+      style: "normal",
+    },
+  ],
+  variable: "--font-great-vibes",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Catherine's Surprise Retirement Celebration — Athens, March 26, 2027",
   description:
@@ -90,7 +102,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${jakarta.variable} antialiased`}
+      className={`${cormorant.variable} ${jakarta.variable} ${greatVibes.variable} antialiased`}
     >
       <body className="min-h-screen bg-travertine text-aegean font-sans selection:bg-champagne/25 selection:text-aegean">
         <LanguageProvider>{children}</LanguageProvider>

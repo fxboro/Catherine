@@ -11,7 +11,7 @@ export function Footer() {
       data-no-print="true"
       className="no-print border-t border-stone bg-aegean text-travertine"
     >
-      <div className="mx-auto max-w-6xl px-4 py-14 text-center sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 py-14 pb-24 text-center sm:px-6 sm:pb-16 lg:px-8">
         <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-champagne/45 bg-aegean-deep text-champagne">
           <Sparkles className="h-4 w-4" aria-hidden="true" />
         </div>
@@ -30,8 +30,16 @@ export function Footer() {
           <span>{t.footer.discretionReminder}</span>
         </div>
 
-        <p className="mt-8 text-[11px] uppercase tracking-[0.18em] text-travertine/55">
-          {t.footer.copyright}
+        <p className="mt-8 text-xs tracking-[0.08em] text-travertine/70">
+          {t.footer.copyright.split("chimadev.com")[0]}
+          <a
+            href="https://chimadev.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-champagne underline decoration-champagne/40 underline-offset-4 transition hover:text-travertine"
+          >
+            chimadev.com
+          </a>
         </p>
       </div>
     </footer>

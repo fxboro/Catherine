@@ -221,6 +221,7 @@ export function ItineraryBuilder({
               </label>
               <input
                 type="date"
+                suppressHydrationWarning
                 min="2027-03-21"
                 max="2027-03-26"
                 value={arrivalDate}
@@ -235,6 +236,7 @@ export function ItineraryBuilder({
               </label>
               <input
                 type="date"
+                suppressHydrationWarning
                 min="2027-03-26"
                 max="2027-04-02"
                 value={departureDate}

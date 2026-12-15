@@ -62,7 +62,7 @@ export const fr: Dictionary = {
     footerNote: "Athènes Édition Printemps • Guide de Voyage Indépendant",
   },
   nav: {
-    brandTitle: "Orion Estate",
+    brandTitle: "MamaCatho",
     brandSubtitle: "Athènes • 26.03.2027",
     event: "L'Événement",
     venue: "Lieu & Accès",
@@ -77,7 +77,7 @@ export const fr: Dictionary = {
   hero: {
     eyebrow: "Une Réunion Secrète en Attique",
     titleLine1: "Célébrons",
-    titleLine2: "Catherine",
+    titleLine2: "Mama Catherine",
     celebrantTag: "Fête Surprise de Départ à la Retraite",
     datePlace: "Vendredi 26 mars 2027 • Orion Estate, Keratea, Grèce",
     secretTimingNote:
@@ -473,13 +473,13 @@ export const fr: Dictionary = {
   concierge: {
     fabLabel: "Demander à Tresor",
     fabSubLabel: "Concierge Voyage • Tarifs VIP",
-    drawerTitle: "Tresor",
-    drawerSubtitle: "Hôtesse Digitale & Concierge Voyage",
+    drawerTitle: "Tresor - Hôtesse & Concierge Voyage",
+    drawerSubtitle: "Athènes • 26 mars 2027",
     statusBadge: "Comparateur en Direct",
     closeLabel: "Fermer le concierge Tresor",
     resetLabel: "Nouvelle recherche",
     welcomeMessage:
-      "Bienvenue ! Je suis **Tresor**, l'hôtesse digitale et concierge voyage nommée en hommage à la fille aînée de Catherine. Posez-moi toutes vos questions sur la soirée ou votre séjour à Athènes, ou demandez-moi de comparer nos **tarifs RateHawk** face à Booking.com pour votre hôtel ou votre vol.",
+      "Bonjour, quelle joie de te voir ici ! ❤️\n\nJe suis Tresor et je t'accompagne avec plaisir pour toutes tes questions autour de la journée spéciale de Maman à Athènes. Qu'il s'agisse de la fête, des hôtels, des vols ou des idées d'excursions, je suis là pour t'aider.\n\nQue souhaites-tu savoir ?",
     quickPrompts: [
       {
         label: "Horaires secrets, navettes & tenue ?",
@@ -555,6 +555,6 @@ export const fr: Dictionary = {
     hostsLine: "Organisé avec amour par les enfants et gendres de Catherine",
     discretionReminder:
       "Invitation Confidentielle — Merci de ne pas partager sur les réseaux sociaux.",
-    copyright: "© 2027 Portail Familial Orion",
+    copyright: "© 2027 with ❤️ from chimadev.com",
   },
 };
