@@ -92,6 +92,9 @@ export const metadata: Metadata = {
     index: false,
     follow: false,
   },
+  other: {
+    google: "notranslate",
+  },
 };
 
 export default function RootLayout({
@@ -102,7 +105,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${jakarta.variable} ${greatVibes.variable} antialiased`}
+      translate="no"
+      className={`${cormorant.variable} ${jakarta.variable} ${greatVibes.variable} antialiased notranslate`}
     >
       <body className="min-h-screen bg-travertine text-aegean font-sans selection:bg-champagne/25 selection:text-aegean">
         <LanguageProvider>{children}</LanguageProvider>

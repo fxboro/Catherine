@@ -13,6 +13,7 @@ import { Navbar } from "@/components/Navbar";
 import { RsvpModal } from "@/components/RsvpModal";
 import { SafeModeView } from "@/components/SafeModeView";
 import { VenueLogistics } from "@/components/VenueLogistics";
+import { useLanguage } from "@/lib/i18n/context";
 import type { ActivityId } from "@/lib/i18n/types";
 
 const ITINERARY_STORAGE_KEY = "orion-athens-itinerary-v1";
@@ -25,6 +26,7 @@ const DEFAULT_DAY_PLAN: Record<string, ActivityId[]> = {
 };
 
 export default function HomePage() {
+  const { t } = useLanguage();
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [safeMode, setSafeMode] = useState(false);
   const [rsvpOpen, setRsvpOpen] = useState(false);
@@ -32,6 +34,12 @@ export default function HomePage() {
   const [prefilledPrompt, setPrefilledPrompt] = useState<string | null>(null);
   const [dayPlan, setDayPlan] =
     useState<Record<string, ActivityId[]>>(DEFAULT_DAY_PLAN);
+
+  useEffect(() => {
+    if (!safeMode) {
+      document.title = t.meta.title;
+    }
+  }, [safeMode, t.meta.title]);
 
   // Hydrate saved itinerary from localStorage cleanly
   useEffect(() => {

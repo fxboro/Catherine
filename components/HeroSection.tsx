@@ -28,7 +28,7 @@ export function HeroSection({ onOpenRsvp, onOpenConcierge }: HeroSectionProps) {
           className="absolute inset-0 bg-gradient-to-b from-aegean/70 via-aegean/50 to-aegean/90"
         />
 
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-16 text-center sm:px-6 lg:px-8 lg:py-24">
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-14 pb-24 text-center sm:px-6 sm:py-16 lg:px-8 lg:py-24">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-champagne/45 bg-aegean-deep/65 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne backdrop-blur-sm">
               {t.hero.eyebrow}
@@ -44,9 +44,9 @@ export function HeroSection({ onOpenRsvp, onOpenConcierge }: HeroSectionProps) {
             </p>
 
             <div className="mt-5 flex flex-col items-center justify-center gap-1.5 text-sm text-travertine/85 sm:text-base">
-              <p className="flex items-center gap-2 font-medium">
-                <MapPin className="h-4 w-4 shrink-0 text-champagne" aria-hidden="true" />
-                {t.hero.datePlace}
+              <p className="max-w-xl text-center font-medium">
+                <MapPin className="mr-1.5 -mt-0.5 inline-block h-4 w-4 shrink-0 text-champagne" aria-hidden="true" />
+                <span>{t.hero.datePlace}</span>
               </p>
               <p className="text-xs tracking-wide text-champagne/95 sm:text-sm">
                 {t.hero.secretTimingNote}
@@ -84,7 +84,7 @@ export function HeroSection({ onOpenRsvp, onOpenConcierge }: HeroSectionProps) {
 
             <a
               href="#event"
-              className="mt-12 inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-travertine/70 transition hover:text-travertine"
+              className="mt-12 hidden items-center gap-2 text-xs uppercase tracking-[0.18em] text-travertine/70 transition hover:text-travertine sm:inline-flex"
             >
               <span>{t.hero.scrollPrompt}</span>
               <ArrowDown className="h-3.5 w-3.5 animate-bounce" aria-hidden="true" />

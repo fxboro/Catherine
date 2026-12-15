@@ -16,6 +16,27 @@ import { fr } from "./fr";
 const DICTIONARIES: Record<Locale, Dictionary> = { en, de, fr };
 const STORAGE_KEY = "orion-athens-locale";
 
+function isLocale(value: string | null | undefined): value is Locale {
+  return value === "en" || value === "de" || value === "fr";
+}
+
+function detectBrowserLocale(): Locale {
+  if (typeof window === "undefined") return "en";
+  const candidates =
+    window.navigator.languages && window.navigator.languages.length > 0
+      ? window.navigator.languages
+      : [window.navigator.language];
+
+  for (const raw of candidates) {
+    if (!raw) continue;
+    const base = raw.toLowerCase().split("-")[0];
+    if (isLocale(base)) {
+      return base;
+    }
+  }
+  return "en";
+}
+
 interface LanguageContextValue {
   locale: Locale;
   setLocale: (next: Locale) => void;
@@ -29,11 +50,26 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY) as Locale | null;
-      if (saved === "en" || saved === "de" || saved === "fr") {
+      const param = new URLSearchParams(window.location.search)
+        .get("lang")
+        ?.toLowerCase();
+      if (isLocale(param)) {
+        setLocaleState(param);
+        document.documentElement.lang = param;
+        window.localStorage.setItem(STORAGE_KEY, param);
+        return;
+      }
+
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (isLocale(saved)) {
         setLocaleState(saved);
         document.documentElement.lang = saved;
+        return;
       }
+
+      const detected = detectBrowserLocale();
+      setLocaleState(detected);
+      document.documentElement.lang = detected;
     } catch {
       // Ignore storage access errors in restricted contexts
     }
