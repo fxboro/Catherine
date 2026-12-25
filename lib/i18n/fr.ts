@@ -184,9 +184,10 @@ export const fr: Dictionary = {
     memoryLabel: "Souvenir Écrit ou Vœu de Retraite",
     memoryPlaceholder:
       "Partagez une anecdote mémorable, un clin d'œil ou un vœu pour cette nouvelle vie...",
-    uploadLabel: "Importer une Courte Vidéo ou Photo Privée (Optionnel)",
-    uploadHint: "MP4, MOV, WebM, JPG ou PNG jusqu'à 50 Mo — strictement privé.",
-    uploadButton: "Choisir une Vidéo ou Photo",
+    uploadLabel: "Importer des Photos ou Vidéos Privées (Optionnel)",
+    uploadHint:
+      "Jusqu'à 5 fichiers (MP4, MOV, WebM, JPG, PNG, WebP ou HEIC), max 50 Mo chacun — strictement privé.",
+    uploadButton: "Ajouter des Photos ou Vidéos",
     uploadSelected: "Fichier joint :",
     uploadRemove: "Retirer le fichier",
     submitButton: "Confirmer mon RSVP Confidentiel",

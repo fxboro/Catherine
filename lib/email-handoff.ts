@@ -1,7 +1,9 @@
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import nodemailer from "nodemailer";
 import { Resend } from "resend";
+import type { RsvpRecord } from "./rsvp-storage";
 
 export interface BookingHandoffPayload {
   guestLegalNames: string;
@@ -208,19 +210,34 @@ async function deliverHtmlToOrganizer(params: {
   }
 
   // 3. Development Preview Fallback: Write HTML Dossier locally for inspection
-  const dossiersDir = path.join(process.cwd(), ".local-dossiers");
-  await fs.mkdir(dossiersDir, { recursive: true });
-  const dossierFile = path.join(dossiersDir, `${params.referenceId}.html`);
-  await fs.writeFile(dossierFile, params.html, "utf8");
+  let dossierPath = `.local-dossiers/${params.referenceId}.html`;
+  try {
+    const dossiersDir = path.join(process.cwd(), ".local-dossiers");
+    await fs.mkdir(dossiersDir, { recursive: true });
+    await fs.writeFile(
+      path.join(dossiersDir, `${params.referenceId}.html`),
+      params.html,
+      "utf8"
+    );
+  } catch {
+    const tmpDir = path.join(os.tmpdir(), "orion-local-dossiers");
+    await fs.mkdir(tmpDir, { recursive: true });
+    await fs.writeFile(
+      path.join(tmpDir, `${params.referenceId}.html`),
+      params.html,
+      "utf8"
+    );
+    dossierPath = path.join(tmpDir, `${params.referenceId}.html`);
+  }
 
   return {
     success: true,
     referenceId: params.referenceId,
     deliveryMode: "local_dossier",
     recipientEmail,
-    dossierPath: `.local-dossiers/${params.referenceId}.html`,
+    dossierPath,
     dispatchedAt,
-    message: `Saved HTML dossier locally to .local-dossiers/${params.referenceId}.html (add RESEND_API_KEY or SMTP_* in .env.local to send live emails).`,
+    message: `Saved HTML dossier locally to ${dossierPath} (add RESEND_API_KEY or SMTP_* in .env.local to send live emails).`,
   };
 }
 
@@ -322,4 +339,118 @@ export async function dispatchFollowUpCallbackEmail(
     guestPhone: payload.guestPhone,
     questionOrTopic: payload.questionOrTopic,
   };
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+/**
+ * Sends a formatted RSVP & secret tribute notification email to `ORGANIZER_BOOKING_EMAIL`
+ * with a direct link to the `/admin` dashboard (works seamlessly on custom Netlify domains).
+ */
+export async function dispatchRsvpNotificationEmail(
+  record: RsvpRecord,
+  siteOrigin: string
+): Promise<BookingHandoffResult> {
+  const adminUrl = `${siteOrigin.replace(/\/$/, "")}/admin`;
+  const attendanceLabel = record.attending
+    ? `Joyfully Attending (${record.partySize} guest${record.partySize === 1 ? "" : "s"})`
+    : "Regretfully Unable to Attend (Tribute Only)";
+
+  const shuttleLabel =
+    record.shuttle === "syntagma"
+      ? `Central Athens Shuttle (Syntagma) — ${record.shuttleSeats} seat(s)`
+      : record.shuttle === "riviera"
+        ? `Athens Riviera Shuttle (Vouliagmeni/Glyfada) — ${record.shuttleSeats} seat(s)`
+        : "Own Transport / Parking";
+
+  const mediaRows =
+    record.media.length > 0
+      ? record.media
+          .map(
+            (m) =>
+              `<li style="margin:4px 0;"><strong>${escapeHtml(m.originalName)}</strong> — ${escapeHtml(m.contentType)} (${formatBytes(m.sizeBytes)})</li>`
+          )
+          .join("")
+      : `<li style="margin:4px 0;color:#6E7681;">No photos or videos attached.</li>`;
+
+  const subject = `[${record.referenceId}] RSVP ${record.attending ? "YES" : "NO"}: ${record.fullName}${record.media.length > 0 ? ` (+${record.media.length} media)` : ""}`;
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>RSVP ${escapeHtml(record.referenceId)}</title>
+</head>
+<body style="margin:0;padding:24px;background:#FAF8F5;font-family:'Helvetica Neue',Arial,sans-serif;color:#14283C;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:640px;margin:0 auto;background:#FFFFFF;border:1px solid #E6DFD3;border-radius:12px;overflow:hidden;">
+    <tr>
+      <td style="background:#14283C;padding:28px 32px;color:#FAF8F5;">
+        <p style="margin:0 0 6px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#C5A059;">
+          Mama Catherine's Surprise Celebration • March 26, 2027
+        </p>
+        <h1 style="margin:0;font-size:24px;font-weight:500;font-family:Georgia,serif;">
+          New Confidential RSVP — ${escapeHtml(record.referenceId)}
+        </h1>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:28px 32px;">
+        <h2 style="margin:0 0 10px;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#C5A059;">
+          Guest Details
+        </h2>
+        <table width="100%" cellspacing="0" cellpadding="8" style="background:#FAF8F5;border:1px solid #E6DFD3;border-radius:8px;margin-bottom:22px;font-size:14px;">
+          <tr><td><strong>Name(s):</strong></td><td>${escapeHtml(record.fullName)}</td></tr>
+          <tr><td><strong>Email:</strong></td><td>${escapeHtml(record.email)}</td></tr>
+          <tr><td><strong>Language:</strong></td><td>${escapeHtml(record.locale.toUpperCase())}</td></tr>
+          <tr><td><strong>Attendance:</strong></td><td style="font-weight:600;color:${record.attending ? "#4A5D4E" : "#6E7681"};">${escapeHtml(attendanceLabel)}</td></tr>
+          ${
+            record.attending
+              ? `<tr><td><strong>Shuttle:</strong></td><td>${escapeHtml(shuttleLabel)}</td></tr>
+                 <tr><td><strong>Dietary Notes:</strong></td><td>${escapeHtml(record.dietary || "None specified")}</td></tr>`
+              : ""
+          }
+        </table>
+
+        <h2 style="margin:0 0 10px;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#C5A059;">
+          Secret Tribute Memory
+        </h2>
+        <div style="background:#FAF8F5;border:1px solid #E6DFD3;border-left:3px solid #C5A059;border-radius:8px;padding:14px 16px;margin-bottom:22px;font-size:14px;line-height:1.6;color:#14283C;">
+          ${
+            record.memory
+              ? escapeHtml(record.memory).replaceAll("\n", "<br />")
+              : `<span style="color:#6E7681;">No written memory provided.</span>`
+          }
+        </div>
+
+        <h2 style="margin:0 0 10px;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#C5A059;">
+          Attached Photos &amp; Videos (${record.media.length})
+        </h2>
+        <ul style="margin:0 0 24px;padding-left:20px;font-size:14px;line-height:1.6;">
+          ${mediaRows}
+        </ul>
+
+        <div style="text-align:center;margin:26px 0 8px;">
+          <a href="${escapeHtml(adminUrl)}" style="display:inline-block;background:#14283C;color:#FAF8F5;text-decoration:none;padding:14px 28px;border-radius:999px;font-size:14px;font-weight:600;letter-spacing:0.5px;">
+            Open Organizer Dashboard (/admin) →
+          </a>
+        </div>
+        <p style="margin:12px 0 0;font-size:12px;text-align:center;color:#6E7681;">
+          Preview and download guest photos &amp; videos securely inside the dashboard.
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  return deliverHtmlToOrganizer({
+    referenceId: record.referenceId,
+    subject,
+    html,
+    replyTo: record.email,
+  });
 }

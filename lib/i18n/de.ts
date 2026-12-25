@@ -183,9 +183,10 @@ export const de: Dictionary = {
     memoryLabel: "Schriftliche Erinnerung oder Glückwunsch",
     memoryPlaceholder:
       "Teilen Sie eine Lieblingsgeschichte, ein gemeinsames Erlebnis oder einen Wunsch für den Ruhestand...",
-    uploadLabel: "Privates Video oder Foto hochladen (Optional)",
-    uploadHint: "MP4, MOV, WebM, JPG oder PNG bis 50 MB — streng vertraulich.",
-    uploadButton: "Video oder Foto auswählen",
+    uploadLabel: "Private Fotos oder Videos hochladen (Optional)",
+    uploadHint:
+      "Bis zu 5 Dateien (MP4, MOV, WebM, JPG, PNG, WebP oder HEIC), max. 50 MB je Datei — streng vertraulich.",
+    uploadButton: "Fotos oder Videos hinzufügen",
     uploadSelected: "Ausgewählte Datei:",
     uploadRemove: "Datei entfernen",
     submitButton: "Vertrauliches RSVP absenden",

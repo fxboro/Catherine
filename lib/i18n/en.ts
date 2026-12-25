@@ -184,9 +184,10 @@ export const en: Dictionary = {
     memoryLabel: "Written Memory or Retirement Wish",
     memoryPlaceholder:
       "Share a favorite memory, inside joke, or wish for Catherine's next chapter...",
-    uploadLabel: "Upload a Private Video Clip or Photo (Optional)",
-    uploadHint: "MP4, MOV, WebM, JPG, or PNG up to 50 MB — kept strictly private.",
-    uploadButton: "Choose Video or Photo",
+    uploadLabel: "Upload Private Photos or Video Clips (Optional)",
+    uploadHint:
+      "Up to 5 files (MP4, MOV, WebM, JPG, PNG, WebP, or HEIC), max 50 MB each — kept strictly private.",
+    uploadButton: "Add Photos or Videos",
     uploadSelected: "Attached file:",
     uploadRemove: "Remove file",
     submitButton: "Confirm Confidential RSVP",

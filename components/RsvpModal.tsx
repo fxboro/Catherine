@@ -1,12 +1,39 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { CheckCircle2, Film, Heart, Paperclip, Trash2, X } from "lucide-react";
+import {
+  CheckCircle2,
+  Film,
+  Heart,
+  Image as ImageIcon,
+  Paperclip,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useLanguage } from "@/lib/i18n/context";
 
 interface RsvpModalProps {
   open: boolean;
   onClose: () => void;
+}
+
+const MAX_FILES = 5;
+const MAX_FILE_BYTES = 50 * 1024 * 1024; // 50 MB per file
+const CHUNK_SIZE_BYTES = 3 * 1024 * 1024; // 3 MB per chunk (Netlify-safe)
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function generateFileId(): string {
+  if (
+    typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+  ) {
+    return crypto.randomUUID();
+  }
+  return `file-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 export function RsvpModal({ open, onClose }: RsvpModalProps) {
@@ -16,10 +43,13 @@ export function RsvpModal({ open, onClose }: RsvpModalProps) {
   const [attending, setAttending] = useState<"yes" | "no">("yes");
   const [partySize, setPartySize] = useState(2);
   const [dietary, setDietary] = useState("");
-  const [shuttle, setShuttle] = useState<"none" | "syntagma" | "riviera">("none");
+  const [shuttle, setShuttle] = useState<"none" | "syntagma" | "riviera">(
+    "none"
+  );
   const [shuttleSeats, setShuttleSeats] = useState(2);
   const [memory, setMemory] = useState("");
-  const [tributeFile, setTributeFile] = useState<File | null>(null);
+  const [tributeFiles, setTributeFiles] = useState<File[]>([]);
+  const [uploadProgress, setUploadProgress] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [referenceId, setReferenceId] = useState<string | null>(null);
@@ -47,6 +77,75 @@ export function RsvpModal({ open, onClose }: RsvpModalProps) {
     }
   };
 
+  const handleFilesSelected = (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    setErrorMsg(null);
+
+    const incoming = Array.from(fileList);
+    const next = [...tributeFiles];
+
+    for (const file of incoming) {
+      if (file.size > MAX_FILE_BYTES) {
+        setErrorMsg(`${file.name} exceeds the 50 MB maximum size limit.`);
+        continue;
+      }
+      if (next.length >= MAX_FILES) {
+        setErrorMsg(`You can attach up to ${MAX_FILES} photos or videos.`);
+        break;
+      }
+      const duplicate = next.some(
+        (existing) =>
+          existing.name === file.name && existing.size === file.size
+      );
+      if (!duplicate) {
+        next.push(file);
+      }
+    }
+
+    setTributeFiles(next);
+  };
+
+  const uploadFileInChunks = async (
+    file: File,
+    fileNumber: number,
+    totalFiles: number
+  ): Promise<string> => {
+    const fileId = generateFileId();
+    const chunkCount = Math.max(1, Math.ceil(file.size / CHUNK_SIZE_BYTES));
+
+    for (let chunkIndex = 0; chunkIndex < chunkCount; chunkIndex++) {
+      const start = chunkIndex * CHUNK_SIZE_BYTES;
+      const end = Math.min(file.size, start + CHUNK_SIZE_BYTES);
+      const chunk = file.slice(start, end);
+      const pct = Math.round(((chunkIndex + 1) / chunkCount) * 100);
+      setUploadProgress(
+        `Uploading ${fileNumber}/${totalFiles}: ${file.name} (${pct}%)`
+      );
+
+      const res = await fetch("/api/rsvp/upload-chunk", {
+        method: "POST",
+        headers: {
+          "x-file-id": fileId,
+          "x-chunk-index": String(chunkIndex),
+          "x-chunk-count": String(chunkCount),
+          "x-file-name": encodeURIComponent(file.name),
+          "x-file-type": file.type || "application/octet-stream",
+          "x-file-size": String(file.size),
+        },
+        body: chunk,
+      });
+
+      if (!res.ok) {
+        const json = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(
+          json.error || `Failed to upload ${file.name}. Please try again.`
+        );
+      }
+    }
+
+    return fileId;
+  };
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setErrorMsg(null);
@@ -61,24 +160,34 @@ export function RsvpModal({ open, onClose }: RsvpModalProps) {
     }
 
     setSubmitting(true);
+    setUploadProgress(null);
     try {
-      const formData = new FormData();
-      formData.append("fullName", fullName.trim());
-      formData.append("email", email.trim());
-      formData.append("attending", attending);
-      formData.append("partySize", String(partySize));
-      formData.append("dietary", dietary.trim());
-      formData.append("shuttle", shuttle);
-      formData.append("shuttleSeats", String(shuttle === "none" ? 0 : shuttleSeats));
-      formData.append("memory", memory.trim());
-      formData.append("locale", locale);
-      if (tributeFile) {
-        formData.append("tributeFile", tributeFile);
+      const mediaFileIds: string[] = [];
+      for (let i = 0; i < tributeFiles.length; i++) {
+        const id = await uploadFileInChunks(
+          tributeFiles[i],
+          i + 1,
+          tributeFiles.length
+        );
+        mediaFileIds.push(id);
       }
 
+      setUploadProgress(null);
       const res = await fetch("/api/rsvp", {
         method: "POST",
-        body: formData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          email: email.trim(),
+          attending: attending === "yes",
+          partySize,
+          dietary: dietary.trim(),
+          shuttle,
+          shuttleSeats: shuttle === "none" ? 0 : shuttleSeats,
+          memory: memory.trim(),
+          locale,
+          mediaFileIds,
+        }),
       });
       const json = (await res.json()) as {
         success?: boolean;
@@ -93,12 +202,25 @@ export function RsvpModal({ open, onClose }: RsvpModalProps) {
       setErrorMsg(err instanceof Error ? err.message : t.rsvpModal.errorMessage);
     } finally {
       setSubmitting(false);
+      setUploadProgress(null);
     }
   };
 
   const resetAndClose = () => {
+    if (referenceId) {
+      setFullName("");
+      setEmail("");
+      setAttending("yes");
+      setPartySize(2);
+      setDietary("");
+      setShuttle("none");
+      setShuttleSeats(2);
+      setMemory("");
+      setTributeFiles([]);
+    }
     setReferenceId(null);
     setErrorMsg(null);
+    setUploadProgress(null);
     onClose();
   };
 
@@ -166,7 +288,9 @@ export function RsvpModal({ open, onClose }: RsvpModalProps) {
               >
                 {t.rsvpModal.title}
               </h2>
-              <p className="mt-2 text-sm text-ink-muted">{t.rsvpModal.subtitle}</p>
+              <p className="mt-2 text-sm text-ink-muted">
+                {t.rsvpModal.subtitle}
+              </p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -256,11 +380,15 @@ export function RsvpModal({ open, onClose }: RsvpModalProps) {
                     <select
                       value={shuttle}
                       onChange={(e) =>
-                        setShuttle(e.target.value as "none" | "syntagma" | "riviera")
+                        setShuttle(
+                          e.target.value as "none" | "syntagma" | "riviera"
+                        )
                       }
                       className="w-full rounded-xl border border-stone bg-white px-3.5 py-2.5 text-sm text-aegean outline-none focus:border-aegean"
                     >
-                      <option value="none">{t.rsvpModal.shuttleOptions.none}</option>
+                      <option value="none">
+                        {t.rsvpModal.shuttleOptions.none}
+                      </option>
                       <option value="syntagma">
                         {t.rsvpModal.shuttleOptions.syntagma}
                       </option>
@@ -356,29 +484,69 @@ export function RsvpModal({ open, onClose }: RsvpModalProps) {
                   {t.rsvpModal.uploadHint}
                 </p>
 
-                {tributeFile ? (
-                  <div className="flex items-center justify-between rounded-xl border border-olive/40 bg-white px-4 py-2.5 text-xs">
-                    <span className="flex items-center gap-2 truncate font-medium text-aegean">
-                      <Film className="h-4 w-4 shrink-0 text-olive" aria-hidden="true" />
-                      {t.rsvpModal.uploadSelected} {tributeFile.name}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setTributeFile(null)}
-                      aria-label={t.rsvpModal.uploadRemove}
-                      className="ml-3 inline-flex items-center gap-1 text-ink-muted hover:text-aegean cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
-                ) : (
+                {tributeFiles.length > 0 && (
+                  <ul className="mb-3 space-y-2">
+                    {tributeFiles.map((file, idx) => {
+                      const isVideo = file.type.startsWith("video/");
+                      return (
+                        <li
+                          key={`${file.name}-${file.size}-${idx}`}
+                          className="flex items-center justify-between rounded-xl border border-olive/40 bg-white px-4 py-2.5 text-xs"
+                        >
+                          <span className="flex min-w-0 items-center gap-2 font-medium text-aegean">
+                            {isVideo ? (
+                              <Film
+                                className="h-4 w-4 shrink-0 text-olive"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <ImageIcon
+                                className="h-4 w-4 shrink-0 text-olive"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span className="truncate">{file.name}</span>
+                            <span className="shrink-0 text-[11px] font-normal text-ink-muted">
+                              ({formatFileSize(file.size)})
+                            </span>
+                          </span>
+                          <button
+                            type="button"
+                            disabled={submitting}
+                            onClick={() =>
+                              setTributeFiles((prev) =>
+                                prev.filter((_, i) => i !== idx)
+                              )
+                            }
+                            aria-label={t.rsvpModal.uploadRemove}
+                            className="ml-3 inline-flex shrink-0 items-center gap-1 text-ink-muted hover:text-aegean cursor-pointer disabled:opacity-40"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+
+                {tributeFiles.length < MAX_FILES && (
                   <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-champagne/70 bg-white px-4 py-2.5 text-xs font-semibold text-aegean transition hover:bg-travertine">
-                    <Paperclip className="h-4 w-4 text-champagne" aria-hidden="true" />
-                    <span>{t.rsvpModal.uploadButton}</span>
+                    <Paperclip
+                      className="h-4 w-4 text-champagne"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {t.rsvpModal.uploadButton} ({tributeFiles.length}/
+                      {MAX_FILES})
+                    </span>
                     <input
                       type="file"
-                      accept="video/mp4,video/quicktime,video/webm,image/jpeg,image/png"
-                      onChange={(e) => setTributeFile(e.target.files?.[0] ?? null)}
+                      multiple
+                      accept="video/mp4,video/quicktime,video/webm,video/x-m4v,image/jpeg,image/png,image/webp,image/heic,image/heif"
+                      onChange={(e) => {
+                        handleFilesSelected(e.target.files);
+                        e.target.value = "";
+                      }}
                       className="sr-only"
                     />
                   </label>
@@ -400,7 +568,9 @@ export function RsvpModal({ open, onClose }: RsvpModalProps) {
               disabled={submitting}
               className="w-full rounded-full bg-aegean px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-travertine transition hover:bg-aegean-deep disabled:opacity-60 cursor-pointer"
             >
-              {submitting ? t.rsvpModal.submittingButton : t.rsvpModal.submitButton}
+              {submitting
+                ? uploadProgress || t.rsvpModal.submittingButton
+                : t.rsvpModal.submitButton}
             </button>
           </form>
         )}
