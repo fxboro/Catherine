@@ -4,15 +4,20 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  Building2,
   Bus,
   CheckCircle2,
   Database,
   Download,
+  ExternalLink,
   Film,
   Heart,
   Image as ImageIcon,
   Lock,
   LogOut,
+  MailCheck,
+  MailWarning,
+  PhoneCall,
   RefreshCw,
   Search,
   Trash2,
@@ -45,6 +50,53 @@ interface RsvpEntry {
   emailDeliveryMode?: string;
 }
 
+interface BookingEntry {
+  referenceId: string;
+  submittedAt: string;
+  locale: "en" | "de" | "fr";
+  guestLegalNames: string;
+  guestEmail: string;
+  guestPhone: string;
+  checkIn: string;
+  checkOut: string;
+  adults: number;
+  childrenAges?: number[];
+  rooms: number;
+  departureAirport?: string;
+  specialNotes?: string;
+  selectedOption: {
+    id: string;
+    kind: "hotel" | "flight" | "package";
+    title: string;
+    subtitle: string;
+    roomOrFareType: string;
+    boardBasis: string;
+    distanceToOrion: string;
+    cancellationDeadline: string;
+    ratehawkNetEur: number;
+    bookingComPriceEur: number;
+    savingsEur: number;
+    savingsPercent: number;
+    portalDeepLink: string;
+  };
+  deliveryMode: "resend" | "smtp" | "vault_only";
+  recipientEmail: string;
+  emailError?: string;
+}
+
+interface CallbackEntry {
+  referenceId: string;
+  submittedAt: string;
+  locale: "en" | "de" | "fr";
+  guestName: string;
+  guestPhone: string;
+  questionOrTopic: string;
+  notes?: string;
+  deliveryMode: "resend" | "smtp" | "vault_only";
+  recipientEmail: string;
+  emailError?: string;
+}
+
 interface SummaryStats {
   totalResponses: number;
   attendingResponses: number;
@@ -53,8 +105,11 @@ interface SummaryStats {
   syntagmaShuttleSeats: number;
   rivieraShuttleSeats: number;
   totalMediaFiles: number;
+  totalBookings: number;
+  totalCallbacks: number;
 }
 
+type ActiveTab = "rsvps" | "bookings" | "callbacks";
 type FilterMode = "all" | "attending" | "declined" | "with_media";
 
 function formatBytes(bytes: number): string {
@@ -87,6 +142,9 @@ export function AdminDashboard() {
   );
   const [summary, setSummary] = useState<SummaryStats | null>(null);
   const [rsvps, setRsvps] = useState<RsvpEntry[]>([]);
+  const [bookings, setBookings] = useState<BookingEntry[]>([]);
+  const [callbacks, setCallbacks] = useState<CallbackEntry[]>([]);
+  const [activeTab, setActiveTab] = useState<ActiveTab>("rsvps");
   const [loadingData, setLoadingData] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterMode>("all");
@@ -106,6 +164,8 @@ export function AdminDashboard() {
         storageMode?: "netlify-blobs" | "local-fs";
         summary?: SummaryStats;
         rsvps?: RsvpEntry[];
+        bookings?: BookingEntry[];
+        callbacks?: CallbackEntry[];
         error?: string;
       };
       if (!res.ok) {
@@ -114,6 +174,8 @@ export function AdminDashboard() {
       setStorageMode(json.storageMode ?? "netlify-blobs");
       setSummary(json.summary ?? null);
       setRsvps(json.rsvps ?? []);
+      setBookings(json.bookings ?? []);
+      setCallbacks(json.callbacks ?? []);
     } catch (err) {
       setDataError(
         err instanceof Error ? err.message : "Failed to load RSVPs."
@@ -178,7 +240,53 @@ export function AdminDashboard() {
     await fetch("/api/admin/auth", { method: "DELETE" });
     setAuthState("unauthenticated");
     setRsvps([]);
+    setBookings([]);
+    setCallbacks([]);
     setSummary(null);
+  };
+
+  const handleDeleteBooking = async (referenceId: string, guestNames: string) => {
+    const confirmed = window.confirm(
+      `Delete booking request ${referenceId} for ${guestNames}?`
+    );
+    if (!confirmed) return;
+    setDeletingId(referenceId);
+    try {
+      const res = await fetch(
+        `/api/admin/bookings/${encodeURIComponent(referenceId)}`,
+        { method: "DELETE" }
+      );
+      if (!res.ok) throw new Error("Could not delete booking request.");
+      await loadRsvps();
+    } catch (err) {
+      setDataError(
+        err instanceof Error ? err.message : "Could not delete booking request."
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleDeleteCallback = async (referenceId: string, guestName: string) => {
+    const confirmed = window.confirm(
+      `Delete callback request ${referenceId} from ${guestName}?`
+    );
+    if (!confirmed) return;
+    setDeletingId(referenceId);
+    try {
+      const res = await fetch(
+        `/api/admin/callbacks/${encodeURIComponent(referenceId)}`,
+        { method: "DELETE" }
+      );
+      if (!res.ok) throw new Error("Could not delete callback request.");
+      await loadRsvps();
+    } catch (err) {
+      setDataError(
+        err instanceof Error ? err.message : "Could not delete callback request."
+      );
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const handleDelete = async (referenceId: string, fullName: string) => {
@@ -457,46 +565,88 @@ export function AdminDashboard() {
           </div>
         )}
 
-        {/* Filter & Search Bar */}
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                { id: "all", label: "All" },
-                { id: "attending", label: "Attending" },
-                { id: "declined", label: "Declined" },
-                { id: "with_media", label: "With Media" },
-              ] as Array<{ id: FilterMode; label: string }>
-            ).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setFilter(item.id)}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                  filter === item.id
-                    ? "bg-aegean text-travertine"
-                    : "border border-stone bg-white text-aegean hover:border-champagne"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative w-full sm:max-w-xs">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, email, dietary…"
-              className="w-full rounded-full border border-stone bg-white py-2 pl-9 pr-4 text-xs text-aegean outline-none focus:border-aegean"
-            />
-          </div>
+        {/* Top Section Tabs */}
+        <div className="mt-6 flex flex-wrap gap-2 border-b border-stone pb-4">
+          <button
+            type="button"
+            onClick={() => setActiveTab("rsvps")}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition cursor-pointer ${
+              activeTab === "rsvps"
+                ? "bg-aegean text-travertine shadow-xs"
+                : "border border-stone bg-white text-aegean hover:border-champagne"
+            }`}
+          >
+            <Heart className="h-3.5 w-3.5" aria-hidden="true" />
+            RSVPs &amp; Tributes ({rsvps.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("bookings")}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition cursor-pointer ${
+              activeTab === "bookings"
+                ? "bg-aegean text-travertine shadow-xs"
+                : "border border-stone bg-white text-aegean hover:border-champagne"
+            }`}
+          >
+            <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+            Hotel &amp; Flight Requests ({bookings.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("callbacks")}
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition cursor-pointer ${
+              activeTab === "callbacks"
+                ? "bg-aegean text-travertine shadow-xs"
+                : "border border-stone bg-white text-aegean hover:border-champagne"
+            }`}
+          >
+            <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
+            Callback Requests ({callbacks.length})
+          </button>
         </div>
+
+        {/* Filter & Search Bar (RSVPs Tab) */}
+        {activeTab === "rsvps" && (
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: "all", label: "All" },
+                  { id: "attending", label: "Attending" },
+                  { id: "declined", label: "Declined" },
+                  { id: "with_media", label: "With Media" },
+                ] as Array<{ id: FilterMode; label: string }>
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setFilter(item.id)}
+                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    filter === item.id
+                      ? "bg-aegean text-travertine"
+                      : "border border-stone bg-white text-aegean hover:border-champagne"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-full sm:max-w-xs">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search name, email, dietary…"
+                className="w-full rounded-full border border-stone bg-white py-2 pl-9 pr-4 text-xs text-aegean outline-none focus:border-aegean"
+              />
+            </div>
+          </div>
+        )}
 
         {dataError && (
           <p
@@ -507,7 +657,259 @@ export function AdminDashboard() {
           </p>
         )}
 
+        {/* Hotel & Flight Booking Requests Tab */}
+        {activeTab === "bookings" && (
+          <div className="mt-6 space-y-5">
+            {bookings.length === 0 ? (
+              <div className="rounded-3xl border border-stone bg-white p-12 text-center">
+                <Building2
+                  className="mx-auto h-8 w-8 text-champagne"
+                  aria-hidden="true"
+                />
+                <h2 className="mt-3 font-serif text-2xl font-medium text-aegean">
+                  No booking requests yet
+                </h2>
+                <p className="mt-1 text-sm text-ink-muted">
+                  When guests select a RateHawk hotel or flight through Tresor,
+                  their complete booking dossier appears here immediately.
+                </p>
+              </div>
+            ) : (
+              bookings.map((b) => (
+                <article
+                  key={b.referenceId}
+                  className="rounded-3xl border border-stone bg-white p-6 shadow-sm"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone pb-4">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-full bg-linen px-2.5 py-0.5 text-[11px] font-semibold text-aegean">
+                          {b.referenceId}
+                        </span>
+                        <span
+                          title={b.emailError || undefined}
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            b.deliveryMode === "resend" ||
+                            b.deliveryMode === "smtp"
+                              ? "bg-olive/15 text-olive"
+                              : "bg-amber-100 text-amber-800"
+                          }`}
+                        >
+                          {b.deliveryMode === "resend" ||
+                          b.deliveryMode === "smtp" ? (
+                            <>
+                              <MailCheck className="h-3 w-3" aria-hidden="true" />
+                              Email Sent
+                            </>
+                          ) : (
+                            <>
+                              <MailWarning className="h-3 w-3" aria-hidden="true" />
+                              Vault Only
+                            </>
+                          )}
+                        </span>
+                        <span className="rounded-full border border-stone px-2 py-0.5 text-[10px] font-semibold uppercase text-ink-muted">
+                          {b.locale}
+                        </span>
+                      </div>
+                      <h2 className="mt-2 font-serif text-2xl font-medium text-aegean">
+                        {b.guestLegalNames}
+                      </h2>
+                      <p className="text-xs text-ink-muted">
+                        <a
+                          href={`mailto:${b.guestEmail}`}
+                          className="underline decoration-stone underline-offset-2 hover:text-aegean"
+                        >
+                          {b.guestEmail}
+                        </a>{" "}
+                        •{" "}
+                        <a
+                          href={`tel:${b.guestPhone}`}
+                          className="underline decoration-stone underline-offset-2 hover:text-aegean"
+                        >
+                          {b.guestPhone}
+                        </a>{" "}
+                        • {formatDate(b.submittedAt)}
+                      </p>
+                      {b.emailError && (
+                        <p className="mt-1.5 text-[11px] text-amber-700">
+                          Email delivery note: {b.emailError}
+                        </p>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={deletingId === b.referenceId}
+                      onClick={() =>
+                        handleDeleteBooking(b.referenceId, b.guestLegalNames)
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-full border border-stone px-3 py-1.5 text-xs font-medium text-ink-muted transition hover:border-red-300 hover:bg-red-50 hover:text-red-700 cursor-pointer disabled:opacity-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Delete
+                    </button>
+                  </div>
+
+                  <div className="mt-4 grid gap-4 md:grid-cols-2">
+                    <div className="rounded-2xl bg-linen p-4 text-xs">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-olive">
+                        Selected RateHawk Option
+                      </p>
+                      <p className="mt-1 font-serif text-xl font-medium text-aegean">
+                        {b.selectedOption.title}
+                      </p>
+                      <p className="text-ink-muted">{b.selectedOption.subtitle}</p>
+                      <p className="mt-2 font-medium text-aegean">
+                        {b.selectedOption.roomOrFareType} •{" "}
+                        {b.selectedOption.boardBasis}
+                      </p>
+                      <p className="mt-1 text-ink-muted">
+                        {b.selectedOption.distanceToOrion} •{" "}
+                        {b.selectedOption.cancellationDeadline}
+                      </p>
+                    </div>
+
+                    <div className="rounded-2xl bg-linen p-4 text-xs">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-olive">
+                        Stay &amp; Pricing Summary
+                      </p>
+                      <p className="mt-1 font-medium text-aegean">
+                        {b.checkIn} → {b.checkOut} • {b.adults} Adult(s) •{" "}
+                        {b.rooms} Room(s)
+                      </p>
+                      {b.departureAirport && (
+                        <p className="mt-1 text-ink-muted">
+                          Departure: {b.departureAirport}
+                        </p>
+                      )}
+                      {b.specialNotes && (
+                        <p className="mt-1 text-ink-muted">
+                          Notes: {b.specialNotes}
+                        </p>
+                      )}
+                      <div className="mt-3 flex flex-wrap items-baseline gap-2.5">
+                        <span className="font-serif text-2xl font-semibold text-aegean">
+                          €{b.selectedOption.ratehawkNetEur}
+                        </span>
+                        <span className="text-xs text-ink-muted line-through">
+                          €{b.selectedOption.bookingComPriceEur}
+                        </span>
+                        <span className="rounded-full bg-olive/15 px-2 py-0.5 text-[11px] font-semibold text-olive">
+                          Save €{b.selectedOption.savingsEur} (
+                          {b.selectedOption.savingsPercent}%)
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4">
+                    <a
+                      href={b.selectedOption.portalDeepLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-aegean px-5 py-2.5 text-xs font-semibold text-travertine transition hover:bg-aegean-deep"
+                    >
+                      Open in RateHawk Portal
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+                </article>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* Callback Requests Tab */}
+        {activeTab === "callbacks" && (
+          <div className="mt-6 space-y-4">
+            {callbacks.length === 0 ? (
+              <div className="rounded-3xl border border-stone bg-white p-12 text-center">
+                <PhoneCall
+                  className="mx-auto h-8 w-8 text-champagne"
+                  aria-hidden="true"
+                />
+                <h2 className="mt-3 font-serif text-2xl font-medium text-aegean">
+                  No callback requests yet
+                </h2>
+                <p className="mt-1 text-sm text-ink-muted">
+                  When Tresor logs a guest&apos;s phone number for a follow-up
+                  call, it appears here.
+                </p>
+              </div>
+            ) : (
+              callbacks.map((cb) => (
+                <article
+                  key={cb.referenceId}
+                  className="rounded-3xl border border-stone bg-white p-6 shadow-sm"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-full bg-linen px-2.5 py-0.5 text-[11px] font-semibold text-aegean">
+                          {cb.referenceId}
+                        </span>
+                        <span
+                          title={cb.emailError || undefined}
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                            cb.deliveryMode === "resend" ||
+                            cb.deliveryMode === "smtp"
+                              ? "bg-olive/15 text-olive"
+                              : "bg-amber-100 text-amber-800"
+                          }`}
+                        >
+                          {cb.deliveryMode === "resend" ||
+                          cb.deliveryMode === "smtp"
+                            ? "Email Sent"
+                            : "Vault Only"}
+                        </span>
+                      </div>
+                      <h2 className="mt-2 font-serif text-2xl font-medium text-aegean">
+                        {cb.guestName}
+                      </h2>
+                      <p className="text-xs text-ink-muted">
+                        <a
+                          href={`tel:${cb.guestPhone}`}
+                          className="font-semibold text-aegean underline decoration-stone underline-offset-2"
+                        >
+                          {cb.guestPhone}
+                        </a>{" "}
+                        • {cb.locale.toUpperCase()} •{" "}
+                        {formatDate(cb.submittedAt)}
+                      </p>
+                      <p className="mt-3 text-sm text-aegean">
+                        {cb.questionOrTopic}
+                      </p>
+                      {cb.notes && (
+                        <p className="mt-1 text-xs text-ink-muted">{cb.notes}</p>
+                      )}
+                      {cb.emailError && (
+                        <p className="mt-1.5 text-[11px] text-amber-700">
+                          Email delivery note: {cb.emailError}
+                        </p>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={deletingId === cb.referenceId}
+                      onClick={() =>
+                        handleDeleteCallback(cb.referenceId, cb.guestName)
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-full border border-stone px-3 py-1.5 text-xs font-medium text-ink-muted transition hover:border-red-300 hover:bg-red-50 hover:text-red-700 cursor-pointer disabled:opacity-50"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Delete
+                    </button>
+                  </div>
+                </article>
+              ))
+            )}
+          </div>
+        )}
+
         {/* RSVP List */}
+        {activeTab === "rsvps" && (
         <div className="mt-6 space-y-5">
           {filteredRsvps.length === 0 ? (
             <div className="rounded-3xl border border-stone bg-white p-12 text-center">
@@ -691,6 +1093,7 @@ export function AdminDashboard() {
             ))
           )}
         </div>
+        )}
       </main>
     </div>
   );

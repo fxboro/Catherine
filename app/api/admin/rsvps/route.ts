@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { isAdminRequest } from "@/lib/admin-auth";
-import { getStorageMode, listRsvpRecords } from "@/lib/rsvp-storage";
+import {
+  getStorageMode,
+  listBookingRecords,
+  listCallbackRecords,
+  listRsvpRecords,
+} from "@/lib/rsvp-storage";
 
 export async function GET(req: Request) {
   if (!isAdminRequest(req)) {
@@ -8,7 +13,12 @@ export async function GET(req: Request) {
   }
 
   try {
-    const rsvps = await listRsvpRecords();
+    const [rsvps, bookings, callbacks] = await Promise.all([
+      listRsvpRecords(),
+      listBookingRecords(),
+      listCallbackRecords(),
+    ]);
+
     const summary = rsvps.reduce(
       (acc, r) => {
         acc.totalResponses += 1;
@@ -31,6 +41,8 @@ export async function GET(req: Request) {
         syntagmaShuttleSeats: 0,
         rivieraShuttleSeats: 0,
         totalMediaFiles: 0,
+        totalBookings: bookings.length,
+        totalCallbacks: callbacks.length,
       }
     );
 
@@ -38,11 +50,13 @@ export async function GET(req: Request) {
       storageMode: getStorageMode(),
       summary,
       rsvps,
+      bookings,
+      callbacks,
     });
   } catch (error) {
     console.error("[/api/admin/rsvps] Error:", error);
     return NextResponse.json(
-      { error: "Failed to load RSVP records." },
+      { error: "Failed to load organizer vault records." },
       { status: 500 }
     );
   }

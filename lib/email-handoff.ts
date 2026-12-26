@@ -3,7 +3,11 @@ import os from "node:os";
 import path from "node:path";
 import nodemailer from "nodemailer";
 import { Resend } from "resend";
-import type { RsvpRecord } from "./rsvp-storage";
+import {
+  saveBookingRecord,
+  saveCallbackRecord,
+  type RsvpRecord,
+} from "./rsvp-storage";
 
 export interface BookingHandoffPayload {
   guestLegalNames: string;
@@ -37,11 +41,82 @@ export interface BookingHandoffPayload {
 export interface BookingHandoffResult {
   success: boolean;
   referenceId: string;
-  deliveryMode: "resend" | "smtp" | "local_dossier";
+  deliveryMode: "resend" | "smtp" | "vault_only";
   recipientEmail: string;
+  sentFrom?: string;
   dossierPath?: string;
+  emailError?: string;
   dispatchedAt: string;
   message: string;
+}
+
+const CONSUMER_EMAIL_DOMAINS = [
+  "gmail.com",
+  "googlemail.com",
+  "yahoo.",
+  "hotmail.",
+  "outlook.",
+  "live.",
+  "icloud.com",
+  "gmx.",
+  "web.de",
+];
+
+let cachedVerifiedSender: { value: string | null; expiresAt: number } | null =
+  null;
+
+function extractEmailDomain(fromHeader: string): string {
+  const angleMatch = /<([^>]+)>/.exec(fromHeader);
+  const addr = (angleMatch ? angleMatch[1] : fromHeader).trim().toLowerCase();
+  const atIdx = addr.lastIndexOf("@");
+  return atIdx >= 0 ? addr.slice(atIdx + 1) : "";
+}
+
+function isUnverifiableConsumerEmail(fromHeader: string): boolean {
+  const domain = extractEmailDomain(fromHeader);
+  if (!domain) return true;
+  return CONSUMER_EMAIL_DOMAINS.some(
+    (d) => domain === d || domain.startsWith(d)
+  );
+}
+
+async function resolveVerifiedResendSender(
+  resend: Resend
+): Promise<string | null> {
+  if (cachedVerifiedSender && Date.now() < cachedVerifiedSender.expiresAt) {
+    return cachedVerifiedSender.value;
+  }
+
+  try {
+    const { data, error } = await resend.domains.list();
+    if (error || !data?.data) {
+      return null;
+    }
+
+    const eventDomain = data.data.find(
+      (d) =>
+        d.name.toLowerCase() === "mamacatho.party" &&
+        d.status === "verified" &&
+        d.capabilities?.sending !== "disabled"
+    );
+    if (!eventDomain) {
+      cachedVerifiedSender = {
+        value: null,
+        expiresAt: Date.now() + 2 * 60 * 1000,
+      };
+      return null;
+    }
+
+    const sender = `Tresor Concierge <tresor@${eventDomain.name}>`;
+    cachedVerifiedSender = {
+      value: sender,
+      expiresAt: Date.now() + 10 * 60 * 1000,
+    };
+    return sender;
+  } catch (err) {
+    console.warn("[email-handoff] Could not list Resend domains:", err);
+    return null;
+  }
 }
 
 function escapeHtml(value: string): string {
@@ -142,40 +217,77 @@ async function deliverHtmlToOrganizer(params: {
   html: string;
   replyTo?: string;
 }): Promise<BookingHandoffResult> {
-  const recipientEmail =
+  const rawRecipients =
     process.env.ORGANIZER_BOOKING_EMAIL?.trim() ||
     "organizers@orion-celebration-2027.local";
+  const recipientEmails = rawRecipients
+    .split(",")
+    .map((addr) => addr.trim())
+    .filter(Boolean);
+  const recipientEmail = recipientEmails.join(", ");
   const dispatchedAt = new Date().toISOString();
+  let lastEmailError: string | undefined;
 
-  // 1. Primary: Resend API
+  // 1. Primary: Resend API (strictly uses configured sender, verified mamacatho.party, or onboarding@resend.dev)
   const resendKey = process.env.RESEND_API_KEY?.trim();
   if (resendKey) {
     const resend = new Resend(resendKey);
-    const from =
-      process.env.RESEND_FROM_EMAIL?.trim() ||
-      "Orion Concierge <onboarding@resend.dev>";
+    const configuredFrom = process.env.RESEND_FROM_EMAIL?.trim() ?? "";
 
-    const { error } = await resend.emails.send({
-      from,
-      to: [recipientEmail],
+    let activeFrom: string;
+    let usedAutoVerified = false;
+    if (configuredFrom && !isUnverifiableConsumerEmail(configuredFrom)) {
+      activeFrom = configuredFrom;
+    } else {
+      const verifiedSender = await resolveVerifiedResendSender(resend);
+      if (verifiedSender) {
+        activeFrom = verifiedSender;
+        usedAutoVerified = true;
+      } else {
+        activeFrom = "Tresor Concierge <onboarding@resend.dev>";
+      }
+    }
+
+    let sendRes = await resend.emails.send({
+      from: activeFrom,
+      to: recipientEmails,
       ...(params.replyTo ? { replyTo: params.replyTo } : {}),
       subject: params.subject,
       html: params.html,
     });
 
-    if (!error) {
+    if (sendRes.error && !usedAutoVerified) {
+      const verifiedSender = await resolveVerifiedResendSender(resend);
+      if (verifiedSender && verifiedSender !== activeFrom) {
+        console.warn(
+          `[email-handoff] Resend failed with "${activeFrom}" (${sendRes.error.message}); retrying with verified sender "${verifiedSender}".`
+        );
+        activeFrom = verifiedSender;
+        sendRes = await resend.emails.send({
+          from: activeFrom,
+          to: recipientEmails,
+          ...(params.replyTo ? { replyTo: params.replyTo } : {}),
+          subject: params.subject,
+          html: params.html,
+        });
+      }
+    }
+
+    if (!sendRes.error) {
       return {
         success: true,
         referenceId: params.referenceId,
         deliveryMode: "resend",
         recipientEmail,
+        sentFrom: activeFrom,
         dispatchedAt,
-        message: `Dispatched via Resend to ${recipientEmail}`,
+        message: "Sent directly to our organizing team.",
       };
     }
 
-    console.warn(
-      `[email-handoff] Resend skipped (${error.message}); falling back to local dossier.`
+    lastEmailError = sendRes.error.message;
+    console.error(
+      `[email-handoff] Resend failed (${activeFrom} -> ${recipientEmail}): ${sendRes.error.message}`
     );
   }
 
@@ -184,67 +296,79 @@ async function deliverHtmlToOrganizer(params: {
   const smtpUser = process.env.SMTP_USER?.trim();
   const smtpPass = process.env.SMTP_PASS?.trim();
   if (smtpHost && smtpUser && smtpPass) {
-    const transporter = nodemailer.createTransport({
-      host: smtpHost,
-      port: Number(process.env.SMTP_PORT || 587),
-      secure: Number(process.env.SMTP_PORT) === 465,
-      auth: { user: smtpUser, pass: smtpPass },
-    });
+    try {
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: Number(process.env.SMTP_PORT || 587),
+        secure: Number(process.env.SMTP_PORT) === 465,
+        auth: { user: smtpUser, pass: smtpPass },
+      });
 
-    await transporter.sendMail({
-      from: `"Orion Travel Concierge" <${smtpUser}>`,
-      to: recipientEmail,
-      ...(params.replyTo ? { replyTo: params.replyTo } : {}),
-      subject: params.subject,
-      html: params.html,
-    });
+      await transporter.sendMail({
+        from: `"Tresor Concierge" <${smtpUser}>`,
+        to: recipientEmail,
+        ...(params.replyTo ? { replyTo: params.replyTo } : {}),
+        subject: params.subject,
+        html: params.html,
+      });
 
-    return {
-      success: true,
-      referenceId: params.referenceId,
-      deliveryMode: "smtp",
-      recipientEmail,
-      dispatchedAt,
-      message: `Dispatched via SMTP to ${recipientEmail}`,
-    };
+      return {
+        success: true,
+        referenceId: params.referenceId,
+        deliveryMode: "smtp",
+        recipientEmail,
+        sentFrom: smtpUser,
+        dispatchedAt,
+        message: "Sent directly to our organizing team.",
+      };
+    } catch (smtpErr) {
+      lastEmailError =
+        smtpErr instanceof Error ? smtpErr.message : String(smtpErr);
+      console.error("[email-handoff] SMTP failed:", lastEmailError);
+    }
   }
 
-  // 3. Development Preview Fallback: Write HTML Dossier locally for inspection
-  let dossierPath = `.local-dossiers/${params.referenceId}.html`;
-  try {
-    const dossiersDir = path.join(process.cwd(), ".local-dossiers");
-    await fs.mkdir(dossiersDir, { recursive: true });
-    await fs.writeFile(
-      path.join(dossiersDir, `${params.referenceId}.html`),
-      params.html,
-      "utf8"
-    );
-  } catch {
-    const tmpDir = path.join(os.tmpdir(), "orion-local-dossiers");
-    await fs.mkdir(tmpDir, { recursive: true });
-    await fs.writeFile(
-      path.join(tmpDir, `${params.referenceId}.html`),
-      params.html,
-      "utf8"
-    );
-    dossierPath = path.join(tmpDir, `${params.referenceId}.html`);
+  // 3. Vault-Only Fallback (record is persisted to Netlify Blobs /admin vault)
+  let dossierPath: string | undefined;
+  if (process.env.NODE_ENV !== "production") {
+    try {
+      const dossiersDir = path.join(process.cwd(), ".local-dossiers");
+      await fs.mkdir(dossiersDir, { recursive: true });
+      await fs.writeFile(
+        path.join(dossiersDir, `${params.referenceId}.html`),
+        params.html,
+        "utf8"
+      );
+      dossierPath = `.local-dossiers/${params.referenceId}.html`;
+    } catch {
+      const tmpDir = path.join(os.tmpdir(), "orion-local-dossiers");
+      await fs.mkdir(tmpDir, { recursive: true });
+      await fs.writeFile(
+        path.join(tmpDir, `${params.referenceId}.html`),
+        params.html,
+        "utf8"
+      );
+      dossierPath = path.join(tmpDir, `${params.referenceId}.html`);
+    }
   }
 
   return {
     success: true,
     referenceId: params.referenceId,
-    deliveryMode: "local_dossier",
+    deliveryMode: "vault_only",
     recipientEmail,
-    dossierPath,
+    ...(dossierPath ? { dossierPath } : {}),
+    emailError:
+      lastEmailError ||
+      "No email provider configured (set RESEND_API_KEY in Netlify environment variables).",
     dispatchedAt,
-    message: `Saved HTML dossier locally to ${dossierPath} (add RESEND_API_KEY or SMTP_* in .env.local to send live emails).`,
+    message: "Saved securely in our organizing team's concierge vault.",
   };
 }
 
 /**
  * Dispatches a formatted HTML booking dossier to `ORGANIZER_BOOKING_EMAIL`
- * via Resend (primary), Nodemailer SMTP (secondary), or local `.local-dossiers/`
- * archival in unconfigured development environments.
+ * and always persists the request to the Netlify Blobs organizer vault (`/admin`).
  */
 export async function dispatchBookingRequestEmail(
   payload: BookingHandoffPayload
@@ -256,12 +380,38 @@ export async function dispatchBookingRequestEmail(
   const subject = `[${referenceId}] VIP Booking Request: ${payload.guestLegalNames} — ${payload.selectedOption.title}`;
   const html = buildDossierHtml(referenceId, payload);
 
-  return deliverHtmlToOrganizer({
+  const delivery = await deliverHtmlToOrganizer({
     referenceId,
     subject,
     html,
     replyTo: payload.guestEmail,
   });
+
+  try {
+    await saveBookingRecord({
+      referenceId,
+      submittedAt: delivery.dispatchedAt,
+      locale: payload.locale,
+      guestLegalNames: payload.guestLegalNames,
+      guestEmail: payload.guestEmail,
+      guestPhone: payload.guestPhone,
+      checkIn: payload.checkIn,
+      checkOut: payload.checkOut,
+      adults: payload.adults,
+      childrenAges: payload.childrenAges,
+      rooms: payload.rooms,
+      departureAirport: payload.departureAirport,
+      specialNotes: payload.specialNotes,
+      selectedOption: payload.selectedOption,
+      deliveryMode: delivery.deliveryMode,
+      recipientEmail: delivery.recipientEmail,
+      emailError: delivery.emailError,
+    });
+  } catch (storeErr) {
+    console.error("[email-handoff] Failed to persist booking record:", storeErr);
+  }
+
+  return delivery;
 }
 
 export interface FollowUpCallbackPayload {
@@ -333,6 +483,23 @@ export async function dispatchFollowUpCallbackEmail(
     subject,
     html,
   });
+
+  try {
+    await saveCallbackRecord({
+      referenceId,
+      submittedAt: delivery.dispatchedAt,
+      locale: payload.locale,
+      guestName: guestLabel,
+      guestPhone: payload.guestPhone,
+      questionOrTopic: payload.questionOrTopic,
+      notes: payload.notes,
+      deliveryMode: delivery.deliveryMode,
+      recipientEmail: delivery.recipientEmail,
+      emailError: delivery.emailError,
+    });
+  } catch (storeErr) {
+    console.error("[email-handoff] Failed to persist callback record:", storeErr);
+  }
 
   return {
     ...delivery,

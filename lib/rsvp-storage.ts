@@ -60,12 +60,67 @@ export interface RsvpRecord {
   emailDeliveryMode?: string;
 }
 
+export interface BookingRequestRecord {
+  referenceId: string;
+  submittedAt: string;
+  locale: "en" | "de" | "fr";
+  guestLegalNames: string;
+  guestEmail: string;
+  guestPhone: string;
+  checkIn: string;
+  checkOut: string;
+  adults: number;
+  childrenAges?: number[];
+  rooms: number;
+  departureAirport?: string;
+  specialNotes?: string;
+  selectedOption: {
+    id: string;
+    kind: "hotel" | "flight" | "package";
+    title: string;
+    subtitle: string;
+    roomOrFareType: string;
+    boardBasis: string;
+    distanceToOrion: string;
+    cancellationDeadline: string;
+    ratehawkNetEur: number;
+    bookingComPriceEur: number;
+    savingsEur: number;
+    savingsPercent: number;
+    portalDeepLink: string;
+  };
+  deliveryMode: "resend" | "smtp" | "vault_only";
+  recipientEmail: string;
+  emailError?: string;
+}
+
+export interface CallbackRequestRecord {
+  referenceId: string;
+  submittedAt: string;
+  locale: "en" | "de" | "fr";
+  guestName: string;
+  guestPhone: string;
+  questionOrTopic: string;
+  notes?: string;
+  deliveryMode: "resend" | "smtp" | "vault_only";
+  recipientEmail: string;
+  emailError?: string;
+}
+
 export function isValidFileId(id: string): boolean {
   return /^[a-zA-Z0-9_-]{8,64}$/.test(id);
 }
 
 export function isValidReferenceId(id: string): boolean {
   return /^RSVP-2027-[A-Z0-9]{4,8}$/.test(id);
+}
+
+export function isValidBookingRef(id: string): boolean {
+  return /^ORION-2027-[A-Z0-9]{4,8}$/.test(id);
+}
+
+export function isValidCallbackRef(id: string): boolean {
+  return /^CB-2027-[A-Z0-9]{4,8}$/.test(id);
 }
 
 export function sanitizeFileName(name: string): string {
@@ -124,6 +179,14 @@ function mediaMetaKey(fileId: string): string {
 
 function rsvpKey(referenceId: string): string {
   return `rsvps/${referenceId}.json`;
+}
+
+function bookingKey(referenceId: string): string {
+  return `bookings/${referenceId}.json`;
+}
+
+function callbackKey(referenceId: string): string {
+  return `callbacks/${referenceId}.json`;
 }
 
 function tryGetNetlifyStore() {
@@ -350,5 +413,73 @@ export async function deleteRsvpRecord(referenceId: string): Promise<boolean> {
     await deleteMedia(item.fileId);
   }
   await deleteKey(rsvpKey(referenceId));
+  return true;
+}
+
+export async function saveBookingRecord(
+  record: BookingRequestRecord
+): Promise<void> {
+  await putText(bookingKey(record.referenceId), JSON.stringify(record, null, 2));
+}
+
+export async function listBookingRecords(): Promise<BookingRequestRecord[]> {
+  const keys = await listKeys("bookings/");
+  const records: BookingRequestRecord[] = [];
+  for (const key of keys) {
+    if (!key.endsWith(".json")) continue;
+    const raw = await getText(key);
+    if (!raw) continue;
+    try {
+      records.push(JSON.parse(raw) as BookingRequestRecord);
+    } catch {
+      // Skip malformed entry
+    }
+  }
+  records.sort(
+    (a, b) =>
+      new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime()
+  );
+  return records;
+}
+
+export async function deleteBookingRecord(referenceId: string): Promise<boolean> {
+  if (!isValidBookingRef(referenceId)) return false;
+  const raw = await getText(bookingKey(referenceId));
+  if (!raw) return false;
+  await deleteKey(bookingKey(referenceId));
+  return true;
+}
+
+export async function saveCallbackRecord(
+  record: CallbackRequestRecord
+): Promise<void> {
+  await putText(callbackKey(record.referenceId), JSON.stringify(record, null, 2));
+}
+
+export async function listCallbackRecords(): Promise<CallbackRequestRecord[]> {
+  const keys = await listKeys("callbacks/");
+  const records: CallbackRequestRecord[] = [];
+  for (const key of keys) {
+    if (!key.endsWith(".json")) continue;
+    const raw = await getText(key);
+    if (!raw) continue;
+    try {
+      records.push(JSON.parse(raw) as CallbackRequestRecord);
+    } catch {
+      // Skip malformed entry
+    }
+  }
+  records.sort(
+    (a, b) =>
+      new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime()
+  );
+  return records;
+}
+
+export async function deleteCallbackRecord(referenceId: string): Promise<boolean> {
+  if (!isValidCallbackRef(referenceId)) return false;
+  const raw = await getText(callbackKey(referenceId));
+  if (!raw) return false;
+  await deleteKey(callbackKey(referenceId));
   return true;
 }
